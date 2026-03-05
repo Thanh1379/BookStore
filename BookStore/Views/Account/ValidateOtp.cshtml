@@ -1,0 +1,89 @@
+﻿@model BookStore.Models.ViewModels.ValidateOtpViewModel
+
+@{
+    ViewData["Title"] = "Nhập mã xác nhận - BookStore IUH";
+    Layout = "_AuthLayout";
+}
+
+<div class="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+        @* Logo BookStore *@
+        <img src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600" alt="BookStore Logo" class="mx-auto h-10 w-auto" />
+        <h2 class="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">Nhập mã xác nhận</h2>
+
+        <p class="mt-2 text-center text-sm text-gray-600">
+            Mã xác nhận gồm 6 chữ số đã được gửi tới <br />
+            <span class="font-medium text-indigo-600">@Model?.Email</span>
+        </p>
+    </div>
+
+    <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+        <form asp-action="ValidateOtp" method="POST" class="space-y-6">
+            <div asp-validation-summary="ModelOnly" class="text-sm text-red-600 font-semibold text-center"></div>
+
+            <input type="hidden" asp-for="Email" />
+
+            <div>
+                <label asp-for="OtpCode" class="sr-only">Mã OTP</label>
+                <div class="mt-2 flex justify-center">
+                    
+                    <input asp-for="OtpCode" id="OtpCode"
+                           name="OtpCode"
+                           type="text"
+                           maxlength="6"
+                           required
+                           autocomplete="one-time-code"
+                           placeholder="------"
+                           class="block w-full rounded-md bg-white px-3 py-4 text-center text-3xl font-bold tracking-[1em] text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
+                           inputmode="numeric"
+                           pattern="[0-9]*"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+                </div>
+                <span asp-validation-for="OtpCode" class="text-xs text-red-500 mt-2 block text-center"></span>
+            </div>
+
+            <div>
+                <button
+                        type="submit"
+                        class="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm/6 font-semibold text-white shadow-sm transition
+                        hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600
+                        disabled:opacity-50 disabled:cursor-not-allowed hover:disabled:bg-indigo-600">
+                    Xác nhận mã
+                </button>
+            </div>
+        </form>
+
+        <p class="mt-10 text-center text-sm/6 text-gray-500">
+            Mã hết hạn hoặc chưa nhận được?
+            @* Dẫn người dùng quay lại bước nhập email để hệ thống gửi mã mới *@
+            <a asp-action="ForgotPassword" class="font-semibold text-indigo-600 hover:text-indigo-500">Gửi lại mã mới</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Lấy thông tin từ Server xem user có đang bị phạt khóa form không
+            const isServerLocked = @(Model?.IsLocked == true ? "true" : "false");
+            const otpInput = document.getElementById("OtpCode");
+            const submitBtn = document.getElementById("submitBtn");
+
+            function checkSubmitStatus() {
+                if (isServerLocked) {
+                    submitBtn.disabled = true;
+                    return;
+                }
+
+                submitBtn.disabled = otpInput.value.length !== 6;
+            }
+
+            checkSubmitStatus();
+
+            otpInput.addEventListener("input", checkSubmitStatus);
+        });
+    </script>
+}

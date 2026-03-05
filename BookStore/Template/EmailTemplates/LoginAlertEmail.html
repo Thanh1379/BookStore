@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background-color: #0056b3;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .content {
+            padding: 30px;
+            color: #333333;
+            line-height: 1.6;
+        }
+
+        .details-box {
+            background-color: #f9f9f9;
+            border-left: 4px solid #0056b3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #dc3545;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .footer {
+            background-color: #f4f4f4;
+            color: #777777;
+            text-align: center;
+            padding: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Cảnh báo Bảo mật</h2>
+        </div>
+        <div class="content">
+            <p>Chào <strong>{{UserName}}</strong>,</p>
+            <p>Chúng tôi vừa ghi nhận một lượt đăng nhập thành công vào tài khoản của bạn. Dưới đây là thông tin chi tiết:</p>
+
+            <div class="details-box">
+                <p><strong>Thời gian:</strong> {{LoginTime}}</p>
+                <p><strong>Địa chỉ IP:</strong> {{IpAddress}}</p>
+                <p><strong>Thiết bị/Trình duyệt:</strong> {{DeviceBrowser}}</p>
+            </div>
+
+            <p>Nếu đây chính là bạn, bạn không cần làm gì thêm và có thể an tâm bỏ qua email này.</p>
+            <p><strong>Nếu đây không phải là bạn?</strong> Có ai đó đã biết mật khẩu của bạn. Vui lòng bảo vệ tài khoản ngay lập tức bằng cách nhấp vào nút bên dưới:</p>
+
+            <a href="{{ResetPasswordLink}}" class="btn">Đổi mật khẩu ngay</a>
+        </div>
+        <div class="footer">
+            <p>Email này được gửi tự động từ hệ thống. Vui lòng không trả lời email này.</p>
+        </div>
+    </div>
+</body>
+</html>

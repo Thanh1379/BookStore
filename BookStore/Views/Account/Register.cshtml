@@ -1,0 +1,75 @@
+﻿@model BookStore.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "_AuthLayout";
+}
+
+<div class="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+        <h2 class="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">Tạo tài khoản mới</h2>
+    </div>
+
+    <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-md">
+        <form asp-action="Register" method="POST" class="space-y-5">
+            <div asp-validation-summary="ModelOnly" class="text-sm text-red-600 font-semibold"></div>
+
+            <div>
+                <label asp-for="Email" class="block text-sm/6 font-medium text-gray-900">Địa chỉ Email</label>
+                <div class="mt-2">
+                    <input asp-for="Email"
+                           class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+                           placeholder="example@gmail.com" />
+                </div>
+                <span asp-validation-for="Email" class="text-xs text-red-500"></span>
+            </div>
+
+            <div>
+                <label asp-for="PhoneNumber" class="block text-sm/6 font-medium text-gray-900">Số điện thoại</label>
+                <div class="mt-2">
+                    <input asp-for="PhoneNumber"
+                           class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
+                </div>
+                <span asp-validation-for="PhoneNumber" class="text-xs text-red-500"></span>
+            </div>
+
+            <div>
+                <label asp-for="Password" class="block text-sm/6 font-medium text-gray-900">Mật khẩu</label>
+                <div class="mt-2">
+                    <input asp-for="Password"
+                           type="password"
+                           class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
+                </div>
+                <span asp-validation-for="Password" class="text-xs text-red-500"></span>
+            </div>
+
+            <div>
+                <label asp-for="ConfirmPassword" class="block text-sm/6 font-medium text-gray-900">Xác nhận mật khẩu</label>
+                <div class="mt-2">
+                    <input asp-for="ConfirmPassword"
+                           type="password"
+                           class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-xs text-red-500"></span>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit"
+                        class="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm/6 font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition">
+                    Đăng ký ngay
+                </button>
+            </div>
+        </form>
+
+        <p class="mt-10 text-center text-sm/6 text-gray-500">
+            Đã có tài khoản?
+            <a asp-action="Login" class="font-semibold text-indigo-600 hover:text-indigo-500">Đăng nhập tại đây</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

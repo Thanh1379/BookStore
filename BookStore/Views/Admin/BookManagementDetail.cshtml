@@ -1,0 +1,117 @@
+﻿@model BookStore.Models.ViewModels.BookManagementDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết Ấn phẩm";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-6">
+    <a asp-controller="Admin" asp-action="BookManagement" asp-route-pageIndex="1" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Quay lại danh sách
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+
+    <div class="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+        <h2 class="text-lg font-semibold text-gray-800">Thông tin chi tiết</h2>
+        <div class="text-xs font-mono text-gray-500 bg-gray-100 px-3 py-1 rounded-md border border-gray-200">
+            ID: @Model.Id
+        </div>
+    </div>
+
+    <div class="p-6 md:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <div class="lg:col-span-1 flex flex-col items-center sm:items-start">
+                <div class="w-full max-w-[240px] aspect-[2/3] rounded-lg border border-gray-200 overflow-hidden bg-gray-50 flex items-center justify-center shadow-sm">
+                    @if (!string.IsNullOrEmpty(Model.CoverImage))
+                    {
+                        <img src="@Model.CoverImage" alt="@Model.Title" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                    }
+                    else
+                    {
+                        <div class="text-gray-400 flex flex-col items-center">
+                            <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            <span class="text-sm font-medium">Chưa có ảnh</span>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.Trending)
+                {
+                    <div class="w-full max-w-[240px] mt-4 flex items-center justify-center gap-2 text-orange-600 bg-orange-50 py-2 rounded-lg border border-orange-100 font-medium text-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Sách Nổi Bật (Trending)
+                    </div>
+                }
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100 mb-3">
+                        @Model.Category
+                    </span>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">@Model.Title</h1>
+                </div>
+
+                <div class="flex items-end gap-3 pb-6 border-b border-gray-100">
+                    <span class="text-3xl font-bold text-indigo-600">@Model.NewPrice.ToString("N0") đ</span>
+
+                    @if (Model.OldPrice > Model.NewPrice)
+                    {
+                        <span class="text-lg text-gray-400 line-through mb-1">@Model.OldPrice.ToString("N0") đ</span>
+                        <span class="mb-1.5 px-2 py-0.5 bg-red-100 text-red-700 text-xs font-bold rounded">
+                            -@(((Model.OldPrice - Model.NewPrice) / Model.OldPrice * 100).ToString("0"))%
+                        </span>
+                    }
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 mb-2 uppercase tracking-wide">Mô tả nội dung</h3>
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        /* class whitespace-pre-line giúp giữ nguyên các dấu xuống dòng từ database */
+                        <p class="text-gray-600 text-sm leading-relaxed whitespace-pre-line">@Model.Description</p>
+                    }
+                    else
+                    {
+                        <p class="text-gray-400 text-sm italic">Chưa có thông tin mô tả cho cuốn sách này.</p>
+                    }
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100 mt-6">
+                    <div>
+                        <span class="block text-xs font-medium text-gray-500 uppercase tracking-wide">Ngày tạo lên hệ thống</span>
+                        <span class="font-medium text-gray-900 mt-1 block">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-medium text-gray-500 uppercase tracking-wide">Cập nhật lần cuối</span>
+                        <span class="font-medium text-gray-900 mt-1 block">@Model.UpdatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3">
+
+        <form asp-controller="Admin" asp-action="BookManagementDelete" method="post" class="m-0">
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <button type="submit" class="inline-flex items-center px-4 py-2 border border-red-200 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                Xóa sách
+            </button>
+        </form>
+
+        <a asp-controller="Admin" asp-action="BookManagementUpdate" asp-route-id="@Model.Id" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            Chỉnh sửa thông tin
+        </a>
+
+    </div>
+
+</div>

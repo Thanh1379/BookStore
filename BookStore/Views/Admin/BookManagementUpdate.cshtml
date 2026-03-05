@@ -1,0 +1,162 @@
+﻿@model BookStore.Models.ViewModels.BookManagementUpdateViewModel
+@{
+    ViewData["Title"] = "Cập nhật Thông tin Sách";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-6">
+    <a asp-controller="Admin" asp-action="BookManagement" asp-route-pageIndex="1" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-indigo-600 transition-colors">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Quay lại danh sách
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-800">Chỉnh sửa ấn phẩm</h2>
+            <p class="text-sm text-gray-500 mt-1">Cập nhật thông tin chi tiết cho cuốn sách này.</p>
+        </div>
+        <div class="text-xs font-mono text-gray-500 bg-gray-50 px-3 py-1 rounded border border-gray-200">
+            ID: @Model.Id
+        </div>
+    </div>
+
+    <form asp-controller="Admin" asp-action="BookManagementUpdate" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="p-6 md:p-8">
+
+        <div asp-validation-summary="ModelOnly" class="text-sm text-red-600 bg-red-50 p-4 rounded-md mb-6 border border-red-200"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div class="space-y-6">
+                <div>
+                    <label asp-for="Title" class="block text-sm font-medium text-gray-700 mb-1">Tên sách <span class="text-red-500">*</span></label>
+                    <input asp-for="Title" type="text" placeholder="Nhập tên sách..." required
+                           class="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm outline-none transition">
+                    <span asp-validation-for="Title" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Category" class="block text-sm font-medium text-gray-700 mb-1">Danh mục</label>
+                    <input asp-for="Category" type="text" placeholder="Ví dụ: Tiểu thuyết, Kỹ năng sống..."
+                           class="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm outline-none transition">
+                    <span asp-validation-for="Category" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label asp-for="OldPrice" class="block text-sm font-medium text-gray-700 mb-1">Giá gốc (VNĐ)</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input asp-for="OldPrice" type="number" min="0" step="1000" placeholder="0"
+                                   class="block w-full rounded-md border border-gray-300 py-2 pl-3 pr-8 text-gray-500 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm outline-none transition line-through">
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                                <span class="text-gray-400 sm:text-sm">đ</span>
+                            </div>
+                        </div>
+                        <span asp-validation-for="OldPrice" class="text-xs text-red-500 mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="NewPrice" class="block text-sm font-medium text-gray-700 mb-1">Giá bán mới <span class="text-red-500">*</span></label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input asp-for="NewPrice" type="number" min="0" step="1000" placeholder="0" required
+                                   class="block w-full rounded-md border border-indigo-300 py-2 pl-3 pr-8 text-indigo-700 font-semibold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm outline-none transition">
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                                <span class="text-indigo-500 sm:text-sm">đ</span>
+                            </div>
+                        </div>
+                        <span asp-validation-for="NewPrice" class="text-xs text-red-500 mt-1 block"></span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-100">
+                    <div>
+                        <label asp-for="Trending" class="block text-sm font-medium text-gray-900">Sách Nổi Bật (Trending)</label>
+                        <p class="text-xs text-gray-500 mt-0.5">Hiển thị trên banner trang chủ</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input asp-for="Trending" type="checkbox" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Ảnh bìa sách</label>
+
+                    <div class="flex flex-col sm:flex-row gap-6 items-start">
+                        <div class="flex-shrink-0">
+                            <p class="text-xs text-gray-500 mb-2 font-medium">Ảnh hiện tại:</p>
+                            @if (!string.IsNullOrEmpty(Model.CoverImage))
+                            {
+                                <img src="@Model.CoverImage" alt="Current Cover" class="h-32 w-24 object-cover rounded-md border border-gray-200 shadow-sm" />
+                            }
+                            else
+                            {
+                                <div class="h-32 w-24 rounded-md border border-gray-200 bg-gray-100 flex items-center justify-center text-gray-400">
+                                    <span class="text-xs">Trống</span>
+                                </div>
+                            }
+                            <input type="hidden" asp-for="CoverImage" />
+                        </div>
+
+                        <div class="flex-1 w-full">
+                            <p class="text-xs text-gray-500 mb-2 font-medium">Tải ảnh mới (sẽ ghi đè ảnh cũ):</p>
+                            <div class="flex justify-center rounded-md border-2 border-dashed border-gray-300 px-6 py-4 hover:border-indigo-500 hover:bg-indigo-50 transition-colors group cursor-pointer" onclick="document.getElementById('file-upload').click()">
+                                <div class="space-y-1 text-center">
+                                    <svg class="mx-auto h-8 w-8 text-gray-400 group-hover:text-indigo-500 transition-colors" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <div class="flex text-sm text-gray-600 justify-center">
+                                        <label for="file-upload" class="relative cursor-pointer rounded-md bg-transparent font-medium text-indigo-600 hover:text-indigo-500">
+                                            <span>Chọn tệp...</span>
+                                            <input id="file-upload" asp-for="CoverImageUpdate" type="file" accept="image/*" class="sr-only">
+                                        </label>
+                                    </div>
+                                    <p class="text-xs text-gray-500">PNG, JPG tối đa 5MB</p>
+                                </div>
+                            </div>
+                            <span asp-validation-for="CoverImageUpdate" class="text-xs text-red-500 mt-1 block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Description" class="block text-sm font-medium text-gray-700 mb-1">Mô tả nội dung</label>
+                    <textarea asp-for="Description" rows="6" placeholder="Nhập tóm tắt nội dung sách..."
+                              class="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm outline-none transition resize-y"></textarea>
+                    <span asp-validation-for="Description" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+
+            </div>
+        </div>
+        <input type="hidden" asp-for="CreatedAt" />
+
+        <div class="mt-8 pt-5 border-t border-gray-100 flex items-center justify-end gap-3">
+            <a asp-controller="Admin" asp-action="BookManagementDetail" asp-route-id="@Model.Id" class="rounded-md border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                Hủy bỏ
+            </a>
+            <button type="submit" class="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-6 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
+                Lưu thay đổi
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            var fileName = e.target.files[0].name;
+            var label = e.target.parentElement.nextElementSibling;
+            if (fileName) {
+                // Thay thế dòng "PNG, JPG..." bằng tên file đã chọn
+                label.textContent = "Đã chọn: " + fileName;
+                label.classList.remove('text-gray-500');
+                label.classList.add('text-indigo-600', 'font-semibold');
+            }
+        });
+    </script>
+}
