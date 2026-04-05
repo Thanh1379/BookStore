@@ -2,6 +2,7 @@
 using BookStore.Models.ViewModels;
 using BookStore.Models.Wrappers;
 using BookStore.Service.Interfaces;
+using BookStore.Utilities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -72,9 +73,9 @@ namespace BookStore.Controllers
 
             Book book = new Book()
             {
-                Title = viewModel.Title,
-                Description = viewModel.Description,
-                Category = viewModel.Category,
+                Title = StringNorm.SanitizeInput(viewModel.Title),
+                Description = StringNorm.SanitizeInput(viewModel.Description),
+                Category = StringNorm.SanitizeInput(viewModel.Category),
                 Trending = viewModel.Trending,
                 OldPrice = viewModel.Price,
                 NewPrice = viewModel.Price,
