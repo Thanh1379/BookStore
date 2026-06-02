@@ -1,4 +1,4 @@
-﻿namespace BookStore.Models.Entities
+namespace BookStore.Models.Entities
 {
     public class Book
     {
@@ -8,7 +8,7 @@
 
         public string Description { get; set; } = string.Empty;
 
-        public string Category { get; set; } = string.Empty;
+        public virtual ICollection<BookCategory> BookCategories { get; set; } = new List<BookCategory>();
 
         public bool Trending { get; set; }
 

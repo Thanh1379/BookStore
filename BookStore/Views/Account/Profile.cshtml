@@ -1,0 +1,142 @@
+@model BookStore.Models.ViewModels.UserProfileViewModel
+@using BookStore.Models.Enum
+
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="max-w-4xl mx-auto py-8">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Hồ sơ của bạn</h1>
+        <p class="mt-2 text-sm text-gray-500">Quản lý thông tin cá nhân và bảo mật tài khoản.</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        
+        <!-- Header / Banner -->
+        <div class="h-32 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
+
+        <!-- Profile Content -->
+        <div class="px-8 pb-8">
+            
+            <div class="relative flex justify-between items-end -mt-12 mb-8">
+                <!-- Avatar Placeholder -->
+                <div class="relative h-24 w-24 rounded-full border-4 border-white bg-gray-100 flex items-center justify-center shadow-md overflow-hidden">
+                    @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                    {
+                        <img src="@Model.AvatarUrl" alt="Avatar" class="h-full w-full object-cover" />
+                    }
+                    else
+                    {
+                        <svg class="h-12 w-12 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    }
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex space-x-3">
+                    <a asp-action="ChangePasswordRequest" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
+                        Đổi mật khẩu
+                    </a>
+                    <a asp-action="UpdateProfile" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
+                        Cập nhật thông tin
+                    </a>
+                </div>
+            </div>
+
+            <!-- User Info Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <div class="space-y-6">
+                    <h2 class="text-xl font-semibold text-gray-800 border-l-4 border-indigo-500 pl-3">Thông tin chi tiết</h2>
+                    
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Họ và tên</h3>
+                        <p class="mt-1 text-md font-medium text-gray-900">@(string.IsNullOrEmpty(Model.FullName) ? "Chưa cập nhật" : Model.FullName)</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Giới tính</h3>
+                        <p class="mt-1 text-md text-gray-900">
+                            @(Model.Gender.HasValue ? (Model.Gender.Value == Gender.Male ? "Nam" : (Model.Gender.Value == Gender.Female ? "Nữ" : "Khác")) : "Chưa cập nhật")
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Địa chỉ giao hàng mặc định</h3>
+                        <p class="mt-1 text-md text-gray-900">
+                            @(string.IsNullOrEmpty(Model.DefaultAddress) ? "Chưa cập nhật" : Model.DefaultAddress)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <h2 class="text-xl font-semibold text-gray-800 border-l-4 border-purple-500 pl-3">Thông tin tài khoản</h2>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Tên tài khoản</h3>
+                        <p class="mt-1 text-lg font-semibold text-gray-900">@Model.Username</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Email liên hệ</h3>
+                        <p class="mt-1 text-md text-gray-900">@Model.Email</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Số điện thoại</h3>
+                        <p class="mt-1 text-md text-gray-900">
+                            @(string.IsNullOrEmpty(Model.PhoneNumber) ? "Chưa cập nhật" : Model.PhoneNumber)
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Ngày tham gia</h3>
+                        <p class="mt-1 text-md text-gray-900">@Model.CreatedAt.ToString("dd/MM/yyyy")</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Trạng thái</h3>
+                        <div class="mt-2">
+                            @if(Model.IsActive)
+                            {
+                                <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-sm font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+                                    Đang hoạt động
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+                                    Đã khóa
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500 mb-2">Vai trò (Quyền hạn)</h3>
+                        <div class="flex flex-wrap gap-2">
+                            @if(Model.Roles != null && Model.Roles.Any())
+                            {
+                                foreach(var role in Model.Roles)
+                                {
+                                    <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+                                        @role
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-sm text-gray-400 italic">Khách hàng tiêu chuẩn</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>

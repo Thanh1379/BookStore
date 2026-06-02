@@ -1,4 +1,4 @@
-﻿using BookStore.Models.Entities;
+using BookStore.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -26,8 +26,7 @@ namespace BookStore.Data.Configurations
             builder.Property(u => u.PasswordHash)
                 .IsRequired()
                 .HasMaxLength(255);
-            builder.Property(u => u.Role)
-                .IsRequired();
+
             
         }
     }

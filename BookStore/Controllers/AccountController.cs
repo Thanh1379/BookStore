@@ -1,7 +1,8 @@
-﻿using BookStore.Models.Entities;
+using BookStore.Models.Entities;
 using BookStore.Models.Enum;
 using BookStore.Models.ViewModels;
 using BookStore.Service.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookStore.Controllers
@@ -34,10 +35,14 @@ namespace BookStore.Controllers
         }
 
         [HttpGet]
-        public IActionResult Register() => View();
+        public IActionResult Register(string returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
 
         [HttpPost]
-        public async Task<IActionResult> Register(RegisterViewModel model)
+        public async Task<IActionResult> Register(RegisterViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -50,16 +55,27 @@ namespace BookStore.Controllers
             };
             var result = await _userService.Register(user);
             if (result.Successed)
+            {
+                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                {
+                    return Redirect(returnUrl);
+                }
                 return RedirectToAction("Login", "Account");
+            }
             ModelState.AddModelError(string.Empty, result.Message);
+            ViewData["ReturnUrl"] = returnUrl;
             return View(model);
         }
 
         [HttpGet]
-        public IActionResult Login() => View();
+        public IActionResult Login(string returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
 
         [HttpPost]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Login(LoginViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -146,7 +162,7 @@ namespace BookStore.Controllers
             {
                 try
                 {
-                    await _emailService.SendEmailAsync(model.Email, "Mã OTP Khôi Phục Mật Khẩu", emailBody);
+                    await _emailService.SendEmailAsync(model.Email, "Mã OTP Xác Nhận", emailBody);
                 }
                 catch (Exception ex)
                 {
@@ -192,5 +208,164 @@ namespace BookStore.Controllers
 
             return RedirectToAction("ResetPassword", new { email = model.Email, resetToken = resetPasswordToken});
         } 
+
+        [HttpGet]
+        public IActionResult ResetPassword(string email, string resetToken)
+        {
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(resetToken))
+            {
+                return RedirectToAction("ForgotPassword");
+            }
+
+            var model = new ResetPasswordViewModel
+            {
+                Email = email,
+                ResetToken = resetToken
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            bool isTokenValid = await _resetPasswordTokenService.ValidateResetPasswordTokenAsync(model.Email, model.ResetToken);
+            if (!isTokenValid)
+            {
+                ModelState.AddModelError(string.Empty, "Đường dẫn khôi phục mật khẩu không hợp lệ hoặc đã hết hạn.");
+                return View(model);
+            }
+
+            var result = await _userService.ResetPasswordAsync(model.Email, model.NewPassword);
+            if (!result.Successed)
+            {
+                ModelState.AddModelError(string.Empty, result.Message ?? "Đã xảy ra lỗi khi đặt lại mật khẩu.");
+                return View(model);
+            }
+
+            // Consume the token so it cannot be used again
+            await _resetPasswordTokenService.RemoveResetPasswordTokenAsync(model.Email);
+
+            TempData["SuccessMessage"] = "Mật khẩu của bạn đã được thay đổi thành công. Vui lòng đăng nhập lại.";
+            return RedirectToAction("Login");
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> ChangePasswordRequest()
+        {
+            var email = User.Identity?.Name;
+            if (string.IsNullOrEmpty(email))
+            {
+                return RedirectToAction("Login");
+            }
+
+            string otp = _otpService.CreateOtp(email);
+            string emailBody = await _emailTemplateService.GetForgotPasswordTemplateAsync(email, otp);
+
+            // Gửi email ngầm dưới background
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _emailService.SendEmailAsync(email, "Mã OTP Xác Nhận", emailBody);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, $"Error sending OTP email for change password to {email}");
+                }
+            });
+
+            return RedirectToAction("ValidateOtp", new { email = email });
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Profile()
+        {
+            if (User.Identity == null || !User.Identity.IsAuthenticated || string.IsNullOrEmpty(User.Identity.Name))
+                return RedirectToAction("Login");
+
+            var user = await _userService.GetUserProfileAsync(User.Identity.Name);
+            if (user == null)
+                return NotFound();
+
+            var viewModel = new UserProfileViewModel
+            {
+                FullName = user.UserDetail?.FullName,
+                Gender = user.UserDetail?.Gender,
+                DefaultAddress = user.UserDetail?.DefaultAddress,
+                AvatarUrl = user.UserDetail?.AvatarUrl,
+                Username = user.Username,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt,
+                Roles = user.UserRoles.Select(ur => ur.Role.DisplayName).ToList()
+            };
+
+            return View(viewModel);
+        }
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> UpdateProfile()
+        {
+            if (User.Identity == null || !User.Identity.IsAuthenticated || string.IsNullOrEmpty(User.Identity.Name))
+                return RedirectToAction("Login");
+
+            var user = await _userService.GetUserProfileAsync(User.Identity.Name);
+            if (user == null)
+                return NotFound();
+
+            var viewModel = new ProfileViewModel();
+            var detail = await _userService.GetOrCreateUserDetailAsync(user.Id);
+
+            viewModel.FullName = detail.FullName;
+            viewModel.Gender = detail.Gender;
+            viewModel.DefaultAddress = detail.DefaultAddress;
+            viewModel.AvatarUrl = detail.AvatarUrl;
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> UpdateProfile(ProfileViewModel model)
+        {
+            if (User.Identity == null || !User.Identity.IsAuthenticated || string.IsNullOrEmpty(User.Identity.Name))
+                return RedirectToAction("Login");
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userService.GetUserProfileAsync(User.Identity.Name);
+            if (user == null)
+                return NotFound();
+
+            var result = await _userService.UpdateUserDetailAsync(user.Id, model);
+            
+            if (result.Successed)
+            {
+                TempData["SuccessMessage"] = "Cập nhật thông tin thành công!";
+                return RedirectToAction("Profile"); // Hoặc redirect về trang nào đó tuỳ ý
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, result.Message);
+                return View(model);
+            }
+        }
+
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
     }
 }

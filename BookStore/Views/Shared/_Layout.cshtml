@@ -1,4 +1,14 @@
-﻿@using System.Security.Claims
+@using System.Security.Claims
+@using BookStore.Service.Interfaces
+@inject IUserService UserService
+@{
+    string? globalAvatarUrl = null;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var userProfile = await UserService.GetUserProfileAsync(User.Identity.Name!);
+        globalAvatarUrl = userProfile?.UserDetail?.AvatarUrl;
+    }
+}
 <!DOCTYPE html>
 <html lang="vi" class="h-full bg-gray-50">
 <head>
@@ -15,64 +25,205 @@
             font-family: 'Inter', sans-serif;
         }
     </style>
+    <!-- Toastr CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 </head>
 <body class="h-full flex flex-col">
 
-    <header class="bg-white shadow-sm sticky top-0 z-50">
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 transition-all duration-300">
         <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Top">
             <div class="flex h-16 items-center justify-between">
 
                 <div class="flex items-center">
+                    <!-- Nút Mở Sidebar (Sử dụng trên mọi nền tảng) -->
+                    <button id="mobileMenuOpen" type="button" class="mr-4 p-2 -ml-2 text-gray-500 hover:text-indigo-600 transition-colors rounded-lg hover:bg-gray-100 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+
                     <a asp-area="" asp-controller="Home" asp-action="Index" class="flex items-center gap-2">
                         <img class="h-8 w-auto" src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600" alt="BookStore IUH">
                         <span class="text-xl font-bold text-gray-900 tracking-tight">BookStore <span class="text-indigo-600">VN</span></span>
                     </a>
                     <div class="ml-10 hidden space-x-8 lg:block">
-                        <a asp-controller="Home" asp-action="Index" class="text-sm font-medium text-gray-700 hover:text-indigo-600 transition">Trang chủ</a>
-                        <a asp-controller="Books" asp-action="Index" class="text-sm font-medium text-gray-700 hover:text-indigo-600 transition">Sách</a>
-                        <a asp-controller="Orders" asp-action="Index" class="text-sm font-medium text-gray-700 hover:text-indigo-600 transition">Đơn hàng</a>
-                        @if (User.Identity?.IsAuthenticated == true && User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value == "Admin")
+                        <a asp-controller="Home" asp-action="Index" class="relative text-sm font-medium text-gray-700 hover:text-indigo-600 transition duration-300 group">
+                            Trang chủ
+                            <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-600 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a asp-controller="Books" asp-action="Index" class="relative text-sm font-medium text-gray-700 hover:text-indigo-600 transition duration-300 group">
+                            Sách
+                            <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-600 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a asp-controller="Orders" asp-action="Index" class="relative text-sm font-medium text-gray-700 hover:text-indigo-600 transition duration-300 group">
+                            Đơn hàng
+                            <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-600 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        @if (User.Identity?.IsAuthenticated == true && User.Claims.Any(c => c.Type == "Permission" && c.Value == "System.Manage"))
                         {
-                            <a href="/Admin/Index" class="flex items-center gap-1 text-sm font-bold text-indigo-600 hover:text-indigo-800 transition">
+                            <a href="/Admin/Index" class="flex items-center gap-1 text-sm font-bold text-indigo-600 hover:text-indigo-800 transition relative group">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                 Quản trị
+                                <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-600 transition-all duration-300 group-hover:w-full"></span>
                             </a>
                         }
                     </div>
                 </div>
 
-                <div class="flex-1 max-w-lg px-6 hidden md:block">
-                    <form asp-controller="Books" asp-action="Search" method="get" class="relative">
-                        <input type="text" name="query" placeholder="Tìm kiếm sách..."
-                               class="block w-full rounded-md border-0 py-1.5 pl-4 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 transition shadow-sm">
+                <div class="flex-1 max-w-lg px-6 hidden md:block relative">
+                    <form id="searchForm" asp-controller="Books" asp-action="Search" method="get" class="relative">
+                        <input type="text" id="searchInput" name="query" placeholder="Tìm kiếm sách... (⌘K)" autocomplete="off"
+                               class="block w-full rounded-full border-0 bg-gray-100 py-2 pl-4 pr-10 text-gray-900 ring-0 placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-inset focus:ring-indigo-500 focus:shadow-md sm:text-sm sm:leading-6 transition-all duration-300">
                         <button type="submit" class="absolute inset-y-0 right-0 flex items-center pr-3">
                             <svg class="h-5 w-5 text-gray-400 hover:text-indigo-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                             </svg>
                         </button>
                     </form>
+                    <!-- Search Dropdown -->
+                    <div id="searchDropdown" class="absolute left-6 right-6 top-full mt-1 bg-white rounded-md shadow-lg border border-gray-200 z-50 hidden overflow-hidden">
+                        <div id="searchResults" class="max-h-[300px] overflow-y-auto">
+                            <!-- Results will be injected here -->
+                        </div>
+                        <div id="searchLoading" class="p-4 text-center text-sm text-gray-500 hidden">
+                            Đang tìm kiếm...
+                        </div>
+                    </div>
                 </div>
 
                 <div class="ml-10 space-x-4 flex items-center shrink-0">
+                    <!-- Biểu tượng Giỏ Hàng -->
+                    <a asp-controller="Cart" asp-action="Index" class="relative p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <span class="cart-badge absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-500 rounded-full shadow-sm">
+                            0
+                        </span>
+                    </a>
+
+                    <div class="h-6 w-px bg-gray-200 mx-2 hidden sm:block"></div>
+
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <div class="flex items-center gap-4">
-                            <span class="text-sm text-gray-600">Chào, <span class="font-semibold">@User.Identity.Name - @User.Claims.FirstOrDefault(claim => claim.Type == ClaimTypes.Role)?.Value</span></span>
-                            <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
-                                <button type="submit" class="inline-block rounded-md border border-transparent bg-gray-100 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-200 transition">Đăng xuất</button>
-                            </form>
+                        <div class="flex items-center gap-3 relative group cursor-pointer p-1 rounded-full hover:bg-gray-100 transition-colors">
+                            @if (!string.IsNullOrEmpty(globalAvatarUrl))
+                            {
+                                <img src="@globalAvatarUrl" alt="Avatar" class="h-8 w-8 rounded-full object-cover ring-2 ring-white" />
+                            }
+                            else
+                            {
+                                <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold uppercase ring-2 ring-white">
+                                    @User.Identity.Name?.Substring(0, 1)
+                                </div>
+                            }
+                            <span class="text-sm font-medium text-gray-700 hidden sm:block">
+                                @User.Identity.Name
+                            </span>
+                            
+                            <!-- Dropdown Menu (Hiển thị khi hover) -->
+                            <div class="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-lg ring-1 ring-black ring-opacity-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 transform origin-top-right scale-95 group-hover:scale-100">
+                                <div class="p-2 border-b border-gray-100">
+                                    <p class="text-xs text-gray-500">Vai trò</p>
+                                    <p class="text-sm font-semibold text-gray-900 truncate">@User.Claims.FirstOrDefault(claim => claim.Type == ClaimTypes.Role)?.Value</p>
+                                </div>
+                                <div class="p-2">
+                                    <a asp-controller="Account" asp-action="Profile" class="block px-4 py-2 text-sm text-gray-700 rounded-md hover:bg-indigo-50 hover:text-indigo-600 transition-colors">Hồ sơ cá nhân</a>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="mt-1">
+                                        <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 rounded-md hover:bg-red-50 transition-colors">Đăng xuất</button>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
                     }
                     else
                     {
-                        <a asp-controller="Account" asp-action="Login" class="inline-block rounded-md border border-transparent bg-white py-2 px-4 text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition">Đăng nhập</a>
-                        <a asp-controller="Account" asp-action="Register" class="inline-block rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white hover:bg-indigo-700 shadow-sm transition">Đăng ký</a>
+                        <a asp-controller="Account" asp-action="Login" class="hidden sm:inline-block text-sm font-medium text-gray-700 hover:text-indigo-600 transition">Đăng nhập</a>
+                        <a asp-controller="Account" asp-action="Register" class="hidden sm:inline-block rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition-all duration-300">Đăng ký</a>
                     }
                 </div>
 
             </div>
         </nav>
     </header>
+
+    <!-- Sidebar Overlay (Backdrop) -->
+    <div id="mobileMenuBackdrop" class="fixed inset-0 z-[100] bg-gray-900/50 opacity-0 invisible transition-all duration-300 backdrop-blur-sm"></div>
+
+    <!-- Sidebar (Drawer) -->
+    <div id="mobileSidebar" class="fixed top-0 left-0 bottom-0 h-screen w-[280px] max-w-sm bg-white z-[110] transform -translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <!-- Header sidebar -->
+        <div class="flex items-center justify-between p-4 border-b border-gray-100">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2">
+                <img class="h-8 w-auto" src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600" alt="BookStore IUH">
+                <span class="text-xl font-bold text-gray-900 tracking-tight">BookStore</span>
+            </a>
+            <button id="mobileMenuClose" type="button" class="p-2 text-gray-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 focus:outline-none">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <!-- Body sidebar -->
+        <div class="flex-1 overflow-y-auto py-4">
+            <!-- Mobile Search -->
+            <div class="px-4 mb-6 md:hidden">
+                <form asp-controller="Books" asp-action="Search" method="get" class="relative">
+                    <input type="text" name="query" placeholder="Tìm kiếm sách..." required
+                           class="block w-full rounded-full border-0 bg-gray-100 py-2.5 pl-4 pr-10 text-gray-900 ring-0 focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <button type="submit" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-indigo-600 transition">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Navigation Links -->
+            <nav class="space-y-1 px-2">
+                <a asp-controller="Home" asp-action="Index" class="flex items-center px-3 py-2.5 text-base font-medium text-gray-900 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition">Trang chủ</a>
+                <a asp-controller="Books" asp-action="Index" class="flex items-center px-3 py-2.5 text-base font-medium text-gray-900 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition">Sách</a>
+                <a asp-controller="Orders" asp-action="Index" class="flex items-center px-3 py-2.5 text-base font-medium text-gray-900 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition">Đơn hàng</a>
+                @if (User.Identity?.IsAuthenticated == true && User.Claims.Any(c => c.Type == "Permission" && c.Value == "System.Manage"))
+                {
+                    <div class="my-2 border-t border-gray-100"></div>
+                    <a href="/Admin/Index" class="flex items-center gap-2 px-3 py-2.5 text-base font-bold text-indigo-600 rounded-lg hover:bg-indigo-50 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        Quản trị hệ thống
+                    </a>
+                }
+            </nav>
+        </div>
+        
+        <!-- Footer sidebar -->
+        <div class="p-4 border-t border-gray-100 bg-gray-50">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="flex items-center gap-3 mb-4">
+                    @if (!string.IsNullOrEmpty(globalAvatarUrl))
+                    {
+                        <img src="@globalAvatarUrl" alt="Avatar" class="h-10 w-10 rounded-full object-cover ring-2 ring-white shadow-sm shrink-0" />
+                    }
+                    else
+                    {
+                        <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold uppercase ring-2 ring-white shadow-sm shrink-0">
+                            @User.Identity.Name?.Substring(0, 1)
+                        </div>
+                    }
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold text-gray-900 truncate">@User.Identity.Name</p>
+                        <p class="text-xs text-gray-500 truncate">@User.Claims.FirstOrDefault(claim => claim.Type == ClaimTypes.Role)?.Value</p>
+                    </div>
+                </div>
+                <a asp-controller="Account" asp-action="Profile" class="block w-full text-center px-4 py-2 mb-2 text-sm font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition">Hồ sơ cá nhân</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="w-full px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">Đăng xuất</button>
+                </form>
+            }
+            else
+            {
+                <div class="grid grid-cols-2 gap-3">
+                    <a asp-controller="Account" asp-action="Login" class="flex justify-center items-center px-4 py-2 text-sm font-medium text-indigo-600 bg-white border border-indigo-200 rounded-lg hover:bg-indigo-50 transition shadow-sm">Đăng nhập</a>
+                    <a asp-controller="Account" asp-action="Register" class="flex justify-center items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition shadow-sm">Đăng ký</a>
+                </div>
+            }
+        </div>
+    </div>
 
     <main class="flex-grow">
         <div class="mx-auto max-w-7xl py-8 px-4 sm:px-6 lg:px-8">
@@ -94,6 +245,143 @@
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Configure Toastr
+            toastr.options = {
+                "closeButton": true,
+                "progressBar": true,
+                "positionClass": "toast-top-right",
+                "timeOut": "3000"
+            };
+
+            // Cart Logic
+            function updateCartCount() {
+                $.get('/Cart/GetCount', function (res) {
+                    if (res && res.count !== undefined) {
+                        $('.cart-badge').text(res.count);
+                        if(res.count > 0) {
+                            $('.cart-badge').removeClass('hidden');
+                        } else {
+                            $('.cart-badge').addClass('hidden');
+                        }
+                    }
+                }).fail(function() {
+                    console.log("Failed to load cart count.");
+                });
+            }
+
+            // Gọi luôn lần đầu khi load trang
+            updateCartCount();
+
+            // Export hàm ra window để các trang khác có thể gọi lại
+            window.updateCartCount = updateCartCount;
+            
+            // Global function to add to cart
+            window.addToCart = function(bookId, quantity) {
+                $.post('/Cart/Add', { bookId: bookId, quantity: quantity }, function (res) {
+                    if (res && res.success) {
+                        $('.cart-badge').text(res.count);
+                        $('.cart-badge').removeClass('hidden');
+                        toastr.success(res.message);
+                    }
+                }).fail(function() {
+                    toastr.error("Có lỗi xảy ra, vui lòng thử lại.");
+                });
+            };
+
+            // Sidebar Toggle Logic
+            const mobileMenuOpen = $('#mobileMenuOpen');
+            const mobileMenuClose = $('#mobileMenuClose');
+            const mobileSidebar = $('#mobileSidebar');
+            const mobileMenuBackdrop = $('#mobileMenuBackdrop');
+
+            function openSidebar() {
+                mobileSidebar.removeClass('-translate-x-full');
+                mobileMenuBackdrop.removeClass('opacity-0 invisible');
+                $('body').addClass('overflow-hidden'); // Chặn cuộn trang chính
+            }
+
+            function closeSidebar() {
+                mobileSidebar.addClass('-translate-x-full');
+                mobileMenuBackdrop.addClass('opacity-0 invisible');
+                $('body').removeClass('overflow-hidden');
+            }
+
+            mobileMenuOpen.on('click', openSidebar);
+            mobileMenuClose.on('click', closeSidebar);
+            mobileMenuBackdrop.on('click', closeSidebar);
+
+            // AJAX Search Logic cho thanh tìm kiếm trên Desktop
+            let debounceTimer;
+            const searchInput = $('#searchInput');
+            const searchDropdown = $('#searchDropdown');
+            const searchResults = $('#searchResults');
+            const searchLoading = $('#searchLoading');
+
+            searchInput.on('input', function () {
+                clearTimeout(debounceTimer);
+                const query = $(this).val().trim();
+
+                if (query.length === 0) {
+                    searchDropdown.addClass('hidden');
+                    return;
+                }
+
+                searchDropdown.removeClass('hidden');
+                searchResults.empty();
+                searchLoading.removeClass('hidden');
+
+                debounceTimer = setTimeout(function () {
+                    $.ajax({
+                        url: '/Books/SearchAjax',
+                        type: 'GET',
+                        data: { query: query },
+                        success: function (res) {
+                            searchLoading.addClass('hidden');
+                            searchResults.empty();
+
+                            if (res.success && res.data && res.data.length > 0) {
+                                res.data.forEach(function (book) {
+                                    const image = book.coverImage ? book.coverImage : 'https://placehold.co/100x130?text=No+Image';
+                                    const itemHtml = `
+                                        <a href="/Books/Detail/${book.id}" class="flex items-center p-3 hover:bg-gray-50 border-b last:border-0 transition">
+                                            <img src="${image}" alt="cover" class="w-10 h-14 object-cover rounded mr-3 shadow-sm">
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-sm font-medium text-gray-900 truncate">${book.title}</p>
+                                                <p class="text-xs text-indigo-600 font-semibold mt-1">${book.newPrice.toLocaleString('vi-VN')} đ</p>
+                                            </div>
+                                        </a>
+                                    `;
+                                    searchResults.append(itemHtml);
+                                });
+                            } else {
+                                searchResults.append('<div class="p-4 text-sm text-gray-500 text-center">Không tìm thấy kết quả</div>');
+                            }
+                        },
+                        error: function () {
+                            searchLoading.addClass('hidden');
+                            searchResults.empty();
+                        }
+                    });
+                }, 500);
+            });
+
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest('#searchForm, #searchDropdown').length) {
+                    searchDropdown.addClass('hidden');
+                }
+            });
+            
+            searchInput.on('focus', function() {
+                if ($(this).val().trim().length > 0) {
+                    searchDropdown.removeClass('hidden');
+                }
+            });
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

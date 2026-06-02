@@ -30,11 +30,6 @@ namespace BookStore.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
                     b.Property<string>("CoverImage")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -68,6 +63,42 @@ namespace BookStore.Migrations
                     b.ToTable("Books");
                 });
 
+            modelBuilder.Entity("BookStore.Models.Entities.BookCategory", b =>
+                {
+                    b.Property<string>("BookId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CategoryId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("BookId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("book_category", (string)null);
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.Category", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+                });
+
             modelBuilder.Entity("BookStore.Models.Entities.Order", b =>
                 {
                     b.Property<string>("Id")
@@ -76,20 +107,8 @@ namespace BookStore.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Phone")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("decimal(18,4)");
@@ -132,7 +151,203 @@ namespace BookStore.Migrations
 
                     b.HasIndex("OrderId", "BookId");
 
-                    b.ToTable("OrderItem");
+                    b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.OrderShippingInfo", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("OrderShippingInfos");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.Permission", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Permissions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "P-System-Manage",
+                            Description = "Quyền cơ bản để truy cập vào trang Admin Dashboard",
+                            DisplayName = "Truy cập Quản Trị",
+                            Module = "Hệ Thống",
+                            Name = "System.Manage"
+                        },
+                        new
+                        {
+                            Id = "P-Dashboard-View",
+                            Description = "Cho phép truy cập trang chủ Admin",
+                            DisplayName = "Xem Tổng Quan",
+                            Module = "Thống Kê",
+                            Name = "Dashboard.View"
+                        },
+                        new
+                        {
+                            Id = "P-Books-Create",
+                            Description = "Thêm sách mới",
+                            DisplayName = "Thêm Sách",
+                            Module = "Quản lý Sách",
+                            Name = "Books.Create"
+                        },
+                        new
+                        {
+                            Id = "P-Books-Read",
+                            Description = "Xem danh sách sách",
+                            DisplayName = "Xem Sách",
+                            Module = "Quản lý Sách",
+                            Name = "Books.Read"
+                        },
+                        new
+                        {
+                            Id = "P-Books-Update",
+                            Description = "Chỉnh sửa sách",
+                            DisplayName = "Sửa Sách",
+                            Module = "Quản lý Sách",
+                            Name = "Books.Update"
+                        },
+                        new
+                        {
+                            Id = "P-Books-Delete",
+                            Description = "Xóa sách khỏi hệ thống",
+                            DisplayName = "Xóa Sách",
+                            Module = "Quản lý Sách",
+                            Name = "Books.Delete"
+                        },
+                        new
+                        {
+                            Id = "P-Categories-Manage",
+                            Description = "Toàn quyền cấu hình danh mục",
+                            DisplayName = "Quản lý Danh Mục",
+                            Module = "Quản lý Sách",
+                            Name = "Categories.Manage"
+                        },
+                        new
+                        {
+                            Id = "P-Orders-Read",
+                            Description = "Xem lịch sử đơn hàng",
+                            DisplayName = "Xem Đơn Hàng",
+                            Module = "Quản lý Đơn Hàng",
+                            Name = "Orders.Read"
+                        },
+                        new
+                        {
+                            Id = "P-Orders-Update",
+                            Description = "Cập nhật trạng thái đơn hàng",
+                            DisplayName = "Xử Lý Đơn",
+                            Module = "Quản lý Đơn Hàng",
+                            Name = "Orders.Update"
+                        },
+                        new
+                        {
+                            Id = "P-Users-Manage",
+                            Description = "Xem và sửa thông tin User",
+                            DisplayName = "Quản lý Khách Hàng",
+                            Module = "Người Dùng",
+                            Name = "Users.Manage"
+                        },
+                        new
+                        {
+                            Id = "P-Roles-Manage",
+                            Description = "Tạo Role và phân quyền (Chỉ Admin)",
+                            DisplayName = "Quản lý Phân Quyền",
+                            Module = "Hệ Thống",
+                            Name = "Roles.Manage"
+                        });
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.Role", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Role_Name");
+
+                    b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.RolePermission", b =>
+                {
+                    b.Property<string>("RoleId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("PermissionId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("RoleId", "PermissionId");
+
+                    b.HasIndex("PermissionId");
+
+                    b.ToTable("RolePermissions");
                 });
 
             modelBuilder.Entity("BookStore.Models.Entities.User", b =>
@@ -161,9 +376,6 @@ namespace BookStore.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
-
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -182,6 +394,65 @@ namespace BookStore.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("BookStore.Models.Entities.UserDetail", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DefaultAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Gender")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserDetails", (string)null);
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.UserRole", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RoleId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("user_role", (string)null);
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.BookCategory", b =>
+                {
+                    b.HasOne("BookStore.Models.Entities.Book", "Book")
+                        .WithMany("BookCategories")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookStore.Models.Entities.Category", "Category")
+                        .WithMany("BookCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("BookStore.Models.Entities.Order", b =>
                 {
                     b.HasOne("BookStore.Models.Entities.User", "User")
@@ -189,9 +460,37 @@ namespace BookStore.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.OrderItem", b =>
+                {
+                    b.HasOne("BookStore.Models.Entities.Book", "Book")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BookStore.Models.Entities.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.OrderShippingInfo", b =>
+                {
+                    b.HasOne("BookStore.Models.Entities.Order", "Order")
+                        .WithOne("OrderShippingInfo")
+                        .HasForeignKey("BookStore.Models.Entities.OrderShippingInfo", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("BookStore.Models.Entities.OrderAddress", "Address", b1 =>
                         {
-                            b1.Property<string>("OrderId")
+                            b1.Property<string>("OrderShippingInfoId")
                                 .HasColumnType("nvarchar(450)");
 
                             b1.Property<string>("District")
@@ -218,50 +517,107 @@ namespace BookStore.Migrations
                                 .HasMaxLength(20)
                                 .HasColumnType("nvarchar(20)");
 
-                            b1.HasKey("OrderId");
+                            b1.HasKey("OrderShippingInfoId");
 
-                            b1.ToTable("Orders");
+                            b1.ToTable("OrderShippingInfos");
 
                             b1.WithOwner()
-                                .HasForeignKey("OrderId");
+                                .HasForeignKey("OrderShippingInfoId");
                         });
 
                     b.Navigation("Address")
                         .IsRequired();
 
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.RolePermission", b =>
+                {
+                    b.HasOne("BookStore.Models.Entities.Permission", "Permission")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookStore.Models.Entities.Role", "Role")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permission");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.UserDetail", b =>
+                {
+                    b.HasOne("BookStore.Models.Entities.User", "User")
+                        .WithOne("UserDetail")
+                        .HasForeignKey("BookStore.Models.Entities.UserDetail", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("BookStore.Models.Entities.OrderItem", b =>
+            modelBuilder.Entity("BookStore.Models.Entities.UserRole", b =>
                 {
-                    b.HasOne("BookStore.Models.Entities.Book", "Book")
-                        .WithMany("OrderItems")
-                        .HasForeignKey("BookId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("BookStore.Models.Entities.Role", "Role")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.HasOne("BookStore.Models.Entities.Order", "Order")
-                        .WithMany("OrderItems")
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                    b.HasOne("BookStore.Models.Entities.User", "User")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Navigation("Book");
+                    b.Navigation("Role");
 
-                    b.Navigation("Order");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("BookStore.Models.Entities.Book", b =>
                 {
+                    b.Navigation("BookCategories");
+
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.Category", b =>
+                {
+                    b.Navigation("BookCategories");
                 });
 
             modelBuilder.Entity("BookStore.Models.Entities.Order", b =>
                 {
                     b.Navigation("OrderItems");
+
+                    b.Navigation("OrderShippingInfo");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.Permission", b =>
+                {
+                    b.Navigation("RolePermissions");
+                });
+
+            modelBuilder.Entity("BookStore.Models.Entities.Role", b =>
+                {
+                    b.Navigation("RolePermissions");
+
+                    b.Navigation("UserRoles");
                 });
 
             modelBuilder.Entity("BookStore.Models.Entities.User", b =>
                 {
                     b.Navigation("Orders");
+
+                    b.Navigation("UserDetail");
+
+                    b.Navigation("UserRoles");
                 });
 #pragma warning restore 612, 618
         }

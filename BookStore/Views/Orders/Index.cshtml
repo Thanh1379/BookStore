@@ -1,0 +1,115 @@
+@model List<BookStore.Models.Entities.Order>
+@using BookStore.Models.Enum
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="max-w-6xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Đơn hàng của tôi</h1>
+        <p class="mt-2 text-sm text-gray-500">Quản lý và theo dõi trạng thái các đơn hàng bạn đã đặt.</p>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-16 bg-white rounded-2xl border border-gray-200 shadow-sm">
+            <svg class="mx-auto h-16 w-16 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">Bạn chưa có đơn hàng nào</h3>
+            <p class="mt-2 text-sm text-gray-500">Hãy tiếp tục khám phá các cuốn sách tuyệt vời của chúng tôi nhé!</p>
+            <div class="mt-6">
+                <a asp-controller="Home" asp-action="Index" class="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
+                    Tiếp tục mua sắm
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-6">
+            @foreach (var order in Model)
+            {
+                <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300">
+                    <div class="border-b border-gray-200 bg-gray-50 px-6 py-4 flex items-center justify-between flex-wrap gap-4">
+                        <div class="flex gap-6">
+                            <div>
+                                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Mã đơn hàng</p>
+                                <p class="mt-1 text-sm font-semibold text-gray-900">#@order.Id.Substring(0, 8).ToUpper()</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Ngày đặt</p>
+                                <p class="mt-1 text-sm font-medium text-gray-900">@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Tổng tiền</p>
+                                <p class="mt-1 text-sm font-bold text-indigo-600">@order.TotalPrice.ToString("N0") ₫</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            @switch (order.Status)
+                            {
+                                case OrderStatus.Pending:
+                                    <span class="inline-flex items-center rounded-full bg-yellow-50 px-3 py-1 text-sm font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                                        Chờ xử lý
+                                    </span>
+                                    break;
+                                case OrderStatus.Processing:
+                                    <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                                        Đang chuẩn bị
+                                    </span>
+                                    break;
+                                case OrderStatus.Shipped:
+                                    <span class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-sm font-medium text-purple-700 ring-1 ring-inset ring-purple-700/10">
+                                        Đang giao hàng
+                                    </span>
+                                    break;
+                                case OrderStatus.Delivered:
+                                    <span class="inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+                                        Đã giao
+                                    </span>
+                                    break;
+                                case OrderStatus.Cancelled:
+                                    <span class="inline-flex items-center rounded-full bg-red-50 px-3 py-1 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-600/10">
+                                        Đã hủy
+                                    </span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                @if (order.OrderItems.Any())
+                                {
+                                    var firstItem = order.OrderItems.First();
+                                    <div class="h-16 w-16 flex-shrink-0 rounded-md border border-gray-200 overflow-hidden bg-gray-100">
+                                        @if (firstItem.Book != null && !string.IsNullOrEmpty(firstItem.Book.CoverImage))
+                                        {
+                                            <img src="@firstItem.Book.CoverImage" alt="@firstItem.Book.Title" class="h-full w-full object-cover object-center" />
+                                        }
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900 line-clamp-2">@(firstItem.Book?.Title ?? "Sản phẩm")</p>
+                                        @if (order.OrderItems.Count > 1)
+                                        {
+                                            <p class="text-xs text-gray-500 mt-1">và @(order.OrderItems.Count - 1) sản phẩm khác</p>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <a asp-action="Detail" asp-route-id="@order.Id" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

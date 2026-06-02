@@ -1,0 +1,79 @@
+@model BookStore.Models.ViewModels.UserManagementUpdateViewModel
+@{
+    ViewData["Title"] = "Cập nhật Người dùng";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-xl font-semibold text-gray-800">Cập nhật Thông tin Người dùng</h1>
+    <a href="/Admin/UserManagement" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+        &larr; Quay lại danh sách
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden p-6 max-w-3xl">
+    <form asp-action="UserManagementUpdate" method="post">
+        
+        <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm mb-4"></div>
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+                <label asp-for="Username" class="block text-sm font-medium text-gray-700 mb-1">Tên người dùng</label>
+                <input asp-for="Username" class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span asp-validation-for="Username" class="text-red-500 text-xs mt-1"></span>
+            </div>
+
+            <div>
+                <label asp-for="Email" class="block text-sm font-medium text-gray-700 mb-1">Địa chỉ Email</label>
+                <input asp-for="Email" type="email" class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span asp-validation-for="Email" class="text-red-500 text-xs mt-1"></span>
+            </div>
+        </div>
+
+        <div class="mb-6 border-t border-gray-100 pt-6">
+            <h3 class="text-sm font-medium text-gray-900 mb-3">Trạng thái tài khoản</h3>
+            <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" asp-for="IsActive" class="sr-only peer">
+                <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                <span class="ms-3 text-sm font-medium text-gray-700">Tài khoản đang kích hoạt</span>
+            </label>
+        </div>
+
+        <div class="mb-8 border-t border-gray-100 pt-6">
+            <h3 class="text-sm font-medium text-gray-900 mb-3">Phân quyền (Roles)</h3>
+            <p class="text-xs text-gray-500 mb-4">Chọn các quyền bạn muốn cấp cho người dùng này.</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                @foreach (var role in Model.AvailableRoles)
+                {
+                    <label class="relative flex items-start p-4 cursor-pointer rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center h-5">
+                            <input type="checkbox" name="SelectedRoleIds" value="@role.Id" 
+                                   @(Model.SelectedRoleIds.Contains(role.Id) ? "checked" : "") 
+                                   class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" />
+                        </div>
+                        <div class="ml-3 text-sm flex flex-col">
+                            <span class="font-medium text-gray-900">@role.DisplayName</span>
+                            <span class="text-gray-500 text-xs mt-1">@role.Description</span>
+                        </div>
+                    </label>
+                }
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <a href="/Admin/UserManagement" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors">
+                Hủy bỏ
+            </a>
+            <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium shadow-sm transition-colors">
+                Lưu thay đổi
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,4 +1,4 @@
-﻿using BookStore.Models.Entities;
+using BookStore.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace BookStore.Data.Configurations
@@ -13,9 +13,7 @@ namespace BookStore.Data.Configurations
                 .HasMaxLength(255);
             builder.Property(b => b.Description)
                 .IsRequired();
-            builder.Property(b => b.Category)
-                .IsRequired()
-                .HasMaxLength(255);
+
             builder.Property(b => b.CoverImage)
                 .IsRequired();
             builder.Property(b => b.OldPrice)

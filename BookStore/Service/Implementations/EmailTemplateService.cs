@@ -1,4 +1,4 @@
-﻿using BookStore.Models.Entities;
+using BookStore.Models.Entities;
 using BookStore.Service.Interfaces;
 
 namespace BookStore.Service.Implementations
@@ -34,5 +34,14 @@ namespace BookStore.Service.Implementations
                            .Replace("{{ResetPasswordLink}}", "https://domain.com/reset-password");
         }
 
+        public async Task<string> GetAdminCreatedUserTemplateAsync(string userName, string password)
+        {
+            string templatePath = Path.Combine(_env.ContentRootPath, "Template", "EmailTemplates", "AdminCreatedUser.html");
+            string htmlBody = await File.ReadAllTextAsync(templatePath);
+
+            htmlBody = htmlBody.Replace("{{Username}}", userName);
+            htmlBody = htmlBody.Replace("{{Password}}", password);
+            return htmlBody;
+        }
     }
 }

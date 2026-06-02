@@ -1,0 +1,73 @@
+@model BookStore.Models.ViewModels.CategoryManagementViewModel
+@{
+    ViewData["Title"] = "Quản lý Danh mục";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+    <h2 class="text-xl font-bold text-gray-800">Quản lý Danh mục Sách</h2>
+    <a asp-controller="Admin" asp-action="CategoryManagementAdd" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        Thêm danh mục
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+        <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Danh sách danh mục</h3>
+        <span class="text-xs font-medium bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">Tổng: @(Model?.TotalCount ?? 0)</span>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-600">
+            <thead class="text-xs text-gray-500 uppercase bg-gray-100/50 border-b border-gray-200">
+                <tr>
+                    <th scope="col" class="px-6 py-4 font-semibold">Tên (Mã)</th>
+                    <th scope="col" class="px-6 py-4 font-semibold">Tên hiển thị</th>
+                    <th scope="col" class="px-6 py-4 font-semibold">Mô tả</th>
+                    <th scope="col" class="px-6 py-4 font-semibold text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @if (Model?.Categories == null || !Model.Categories.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+                            <svg class="mx-auto h-12 w-12 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                            <p class="text-sm font-medium text-gray-900">Không có danh mục nào</p>
+                            <p class="text-sm mt-1">Bắt đầu bằng cách thêm một danh mục mới.</p>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var category in Model.Categories)
+                    {
+                        <tr class="hover:bg-indigo-50/30 transition duration-150">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="font-medium text-gray-900">@category.Name</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                    @category.DisplayName
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-500 truncate max-w-xs" title="@category.Description">
+                                    @(string.IsNullOrEmpty(category.Description) ? "-" : category.Description)
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a asp-controller="Admin" asp-action="CategoryManagementUpdate" asp-route-id="@category.Id" 
+                                   class="inline-flex items-center px-3 py-1.5 border border-indigo-200 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 hover:border-indigo-300 rounded-md transition-colors">
+                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    Sửa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

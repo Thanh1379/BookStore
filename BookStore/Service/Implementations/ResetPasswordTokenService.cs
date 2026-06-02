@@ -1,4 +1,4 @@
-﻿using BookStore.Service.Interfaces;
+using BookStore.Service.Interfaces;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace BookStore.Service.Implementations
@@ -20,9 +20,19 @@ namespace BookStore.Service.Implementations
             return resetPasswordToken;
         }
 
-        public Task<bool> ValidateResetPasswordTokenAsync(string email, string token)
+        public async Task<bool> ValidateResetPasswordTokenAsync(string email, string token)
         {
-            throw new NotImplementedException();
+            string? cachedToken = await _distributedCache.GetStringAsync("ResetPasswordToken_" + email);
+            if (cachedToken == token)
+            {
+                return true;
+            }
+            return false;
+        }
+
+        public async Task RemoveResetPasswordTokenAsync(string email)
+        {
+            await _distributedCache.RemoveAsync("ResetPasswordToken_" + email);
         }
     }
 }

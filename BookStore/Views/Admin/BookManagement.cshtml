@@ -1,4 +1,4 @@
-﻿@model BookStore.Models.ViewModels.BookManagementViewModel
+@model BookStore.Models.ViewModels.BookManagementViewModel
 @{
     ViewData["Title"] = "Quản lý Kho Sách";
     Layout = "_AdminLayout";
@@ -6,22 +6,34 @@
 
 <div class="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
     <div class="w-full sm:w-96">
-        <form action="" method="get" class="relative">
+        <form action="" method="get" class="relative" id="search-form" onsubmit="event.preventDefault();">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
-            <input type="text" name="search" placeholder="Tìm kiếm theo tên sách, tác giả..."
+            <input type="text" id="search-input" name="search" value="@Model.SearchQuery" placeholder="Tìm kiếm theo tên sách, tác giả..."
                    class="block w-full rounded-lg border border-gray-200 py-2 pl-10 pr-4 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition shadow-sm">
         </form>
     </div>
 
-    <a asp-controller="Admin" asp-action="BookManagementAdd" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-        Thêm sách mới
-    </a>
+    <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+        <a asp-controller="Admin" asp-action="BookManagementUpload" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors shadow-sm">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            Upload CSV
+        </a>
+        <form asp-controller="Admin" asp-action="SyncElasticSearch" method="post" class="w-full sm:w-auto">
+            <button type="submit" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm" onclick="return confirm('Bạn có chắc chắn muốn đồng bộ toàn bộ sách lên Elasticsearch không? Quá trình này có thể mất một chút thời gian.');">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                Sync Elastic
+            </button>
+        </form>
+        <a asp-controller="Admin" asp-action="BookManagementAdd" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Thêm sách mới
+        </a>
+    </div>
 </div>
 
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+<div id="table-container" class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
         <h2 class="text-lg font-semibold text-gray-800">Danh sách ấn phẩm</h2>
         <span class="text-sm text-gray-500">Tổng: <span class="font-semibold text-gray-900">@(Model?.Books?.Count() ?? 0)</span> cuốn sách</span>
@@ -76,7 +88,7 @@
                             </td>
 
                             <td class="px-6 py-4">
-                                <span class="text-gray-600 font-medium">@book.Category</span>
+                                <span class="text-gray-600 font-medium">@string.Join(", ", book.BookCategories.Select(bc => bc.Category.DisplayName))</span>
                             </td>
 
                             <td class="px-6 py-4 font-semibold text-gray-900">
@@ -99,7 +111,7 @@
             <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
                 @if (Model?.PageIndex > 1)
                 {
-                    <a href="/Admin/BookManagement?pageIndex=1" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang đầu">
+                    <a href="/Admin/BookManagement?pageIndex=1&search=@(Model.SearchQuery)" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang đầu">
                         <span class="sr-only">Trang đầu</span>
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>
                     </a>
@@ -113,7 +125,7 @@
 
                 @if (Model?.PageIndex > 1)
                 {
-                    <a href="/Admin/BookManagement?pageIndex=@(Model.PageIndex - 1)" class="relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang trước">
+                    <a href="/Admin/BookManagement?pageIndex=@(Model.PageIndex - 1)&search=@(Model.SearchQuery)" class="relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang trước">
                         <span class="sr-only">Lùi</span>
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                     </a>
@@ -131,7 +143,7 @@
 
                 @if (Model?.PageIndex < Model?.TotalPages)
                 {
-                    <a href="/Admin/BookManagement?pageIndex=@(Model.PageIndex + 1)" class="relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang tiếp">
+                    <a href="/Admin/BookManagement?pageIndex=@(Model.PageIndex + 1)&search=@(Model.SearchQuery)" class="relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang tiếp">
                         <span class="sr-only">Tiến</span>
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                     </a>
@@ -145,7 +157,7 @@
 
                 @if (Model?.PageIndex < Model?.TotalPages)
                 {
-                    <a href="/Admin/BookManagement?pageIndex=@Model.TotalPages&" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang cuối">
+                    <a href="/Admin/BookManagement?pageIndex=@Model.TotalPages&search=@(Model.SearchQuery)" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang cuối">
                         <span class="sr-only">Trang cuối</span>
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
                     </a>
@@ -159,7 +171,10 @@
             </nav>
 
             <form action="/Admin/BookManagement" method="get" class="flex items-center gap-2">
-
+                @if(!string.IsNullOrWhiteSpace(Model?.SearchQuery))
+                {
+                    <input type="hidden" name="search" value="@Model.SearchQuery" />
+                }
                 <label for="jumpToPage" class="text-sm font-medium text-gray-600 whitespace-nowrap">Đến:</label>
                 <input type="number" id="jumpToPage" name="pageIndex" min="1" max="@Model?.TotalPages" value="@Model?.PageIndex"
                        class="block w-16 rounded-md border border-gray-300 py-1.5 px-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm text-center outline-none transition">
@@ -175,17 +190,71 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Lấy tất cả các dòng (tr) được gán class row-link
-            const rows = document.querySelectorAll('.row-link');
-
-            rows.forEach(row => {
-                row.addEventListener('click', function () {
-                    // Trực tiếp lấy link từ thuộc tính data-href và chuyển hướng trang
-                    const targetUrl = this.getAttribute('data-href');
-                    if (targetUrl) {
-                        window.location.href = targetUrl;
-                    }
+            function attachRowLinks() {
+                const rows = document.querySelectorAll('.row-link');
+                rows.forEach(row => {
+                    // Remove old listener if re-attaching
+                    row.replaceWith(row.cloneNode(true));
                 });
-            });
+                
+                document.querySelectorAll('.row-link').forEach(row => {
+                    row.addEventListener('click', function () {
+                        // Trực tiếp lấy link từ thuộc tính data-href và chuyển hướng trang
+                        const targetUrl = this.getAttribute('data-href');
+                        if (targetUrl) {
+                            window.location.href = targetUrl;
+                        }
+                    });
+                });
+            }
+            
+            attachRowLinks();
+
+            // Xử lý tìm kiếm AJAX với Debounce
+            const searchInput = document.getElementById('search-input');
+            const tableContainer = document.getElementById('table-container');
+            let timeoutId;
+
+            if (searchInput && tableContainer) {
+                searchInput.addEventListener('input', function (e) {
+                    clearTimeout(timeoutId);
+                    const query = e.target.value;
+                    
+                    timeoutId = setTimeout(() => {
+                        // Thêm hiệu ứng mờ nhẹ báo hiệu đang loading
+                        tableContainer.style.opacity = '0.5';
+                        tableContainer.style.pointerEvents = 'none';
+
+                        // Gọi API fetch
+                        const url = `/Admin/BookManagement?search=${encodeURIComponent(query)}`;
+                        fetch(url, {
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
+                        .then(response => response.text())
+                        .then(html => {
+                            // Phân tích HTML trả về để trích xuất cái container mới
+                            const parser = new DOMParser();
+                            const doc = parser.parseFromString(html, 'text/html');
+                            const newTableContainer = doc.getElementById('table-container');
+
+                            if (newTableContainer) {
+                                tableContainer.innerHTML = newTableContainer.innerHTML;
+                                attachRowLinks(); // Gắn lại sự kiện click
+                                // Cập nhật URL trình duyệt (để share link, F5 không mất state)
+                                history.replaceState(null, '', url);
+                            }
+                        })
+                        .catch(error => console.error('Lỗi tìm kiếm:', error))
+                        .finally(() => {
+                            tableContainer.style.opacity = '1';
+                            tableContainer.style.pointerEvents = 'auto';
+                        });
+
+                    }, 400); // 400ms debounce
+                });
+            }
         });
     </script>
 }

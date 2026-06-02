@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 
 namespace BookStore.Utilities
 {
@@ -24,5 +24,25 @@ namespace BookStore.Utilities
 
                 return cleanInput.Trim();
             }
+
+        public static string? SanitizeUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return null;
+
+            url = url.Trim();
+
+            // Validate structure and allow only HTTP/HTTPS
+            if (Uri.TryCreate(url, UriKind.Absolute, out Uri? validatedUri))
+            {
+                if (validatedUri.Scheme == Uri.UriSchemeHttp || validatedUri.Scheme == Uri.UriSchemeHttps)
+                {
+                    return validatedUri.ToString();
+                }
+            }
+            
+            // Invalid URL or unsafe scheme
+            return null;
         }
+    }
 }

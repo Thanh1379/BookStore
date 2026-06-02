@@ -1,13 +1,13 @@
-﻿namespace BookStore.Models.Entities
+using BookStore.Models.Enum;
+
+namespace BookStore.Models.Entities
 {
     public class Order
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string Name { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public OrderAddress Address { get; set; } = new();
-        public string Phone { get; set; } = string.Empty;
+        public virtual OrderShippingInfo? OrderShippingInfo { get; set; }
         public decimal TotalPrice { get; set; }
+        public OrderStatus Status { get; set; } = OrderStatus.Pending;
         // Many to one relationship with User
         public string? UserId { get; set; }
         public virtual User? User { get; set; }

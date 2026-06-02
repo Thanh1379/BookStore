@@ -1,4 +1,4 @@
-﻿using BookStore.Models.Entities;
+using BookStore.Models.Entities;
 
 namespace BookStore.Models.ViewModels
 {
@@ -11,12 +11,15 @@ namespace BookStore.Models.ViewModels
         public int TotalPages => (int)Math.Ceiling((double)TotalCount / PageSize);
         public bool HasPreviousPage => PageIndex > 1;
         public bool HasNextPage => PageIndex < TotalPages;
-        public BookManagementViewModel(List<Book>? books, int totalCount, int pageIndex, int pageSize)
+        public string? SearchQuery { get; set; }
+
+        public BookManagementViewModel(List<Book>? books, int totalCount, int pageIndex, int pageSize, string? searchQuery = null)
         {
             Books = books;
             TotalCount = totalCount;
             PageIndex = pageIndex;
             PageSize = pageSize;
+            SearchQuery = searchQuery;
         }
     }
 }

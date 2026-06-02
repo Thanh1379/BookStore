@@ -1,4 +1,4 @@
-﻿namespace BookStore.Models.ViewModels
+namespace BookStore.Models.ViewModels
 {
     public class BookManagementDetailViewModel
     {
@@ -8,7 +8,7 @@
 
         public string Description { get; set; } = string.Empty;
 
-        public string Category { get; set; } = string.Empty;
+        public List<string> Categories { get; set; } = new List<string>();
 
         public bool Trending { get; set; }
 

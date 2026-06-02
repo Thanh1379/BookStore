@@ -1,0 +1,64 @@
+@using BookStore.Service.DTO
+@model BookStore.Models.Wrappers.PagedResult<BookSearchDTO>
+
+@{
+    ViewData["Title"] = "Kết quả tìm kiếm";
+    var query = ViewBag.Query as string;
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8 border-b pb-4">
+        <h1 class="text-2xl font-bold text-gray-900">
+            Kết quả tìm kiếm cho: <span class="text-indigo-600">"@query"</span>
+        </h1>
+        <p class="text-sm text-gray-500 mt-2">Tìm thấy @Model.TotalCount kết quả</p>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach (var book in Model.Items)
+            {
+                var bookDto = new BookStore.Service.DTO.BookDTO 
+                {
+                    Id = book.Id,
+                    Title = book.Title,
+                    CoverImage = book.CoverImage,
+                    OldPrice = book.OldPrice,
+                    NewPrice = book.NewPrice,
+                    Category = book.CategoryNames != null && book.CategoryNames.Any() ? string.Join(", ", book.CategoryNames) : "Chưa phân loại"
+                };
+                <partial name="_BookCard" model="bookDto" />
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="mt-10 flex justify-center">
+                <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        if (i == Model.PageIndex)
+                        {
+                            <span aria-current="page" class="relative z-10 inline-flex items-center bg-indigo-600 px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">@i</span>
+                        }
+                        else
+                        {
+                            <a href="/Books/Search?query=@query&page=@i" class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">@i</a>
+                        }
+                    }
+                </nav>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-16 bg-gray-50 rounded-lg">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <h3 class="mt-2 text-sm font-semibold text-gray-900">Không tìm thấy sách</h3>
+            <p class="mt-1 text-sm text-gray-500">Rất tiếc, chúng tôi không tìm thấy kết quả nào phù hợp với từ khóa "@query".</p>
+        </div>
+    }
+</div>

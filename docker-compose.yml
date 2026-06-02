@@ -1,0 +1,80 @@
+services:
+  bookstore-api:
+    build: 
+      context: .
+      dockerfile: BookStore/Dockerfile
+    container_name: bookstore_api
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Local
+    volumes:
+      - ./BookStore/appsettings.Local.json:/app/appsettings.Local.json
+    depends_on:
+      - sqlserver
+      - redis
+      - elasticsearch
+    networks:
+      - bookstore_network
+
+  imagestore-api:
+    build: 
+      context: ./imageStore
+      dockerfile: Dockerfile
+    container_name: imagestore_api
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_STATIC_PATH=file:///repo/
+    volumes:
+      - ./imageStore/repo:/repo
+    networks:
+      - bookstore_network
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: bookstore_sqlserver
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=TanKiet@3110
+      - MSSQL_PID=Developer
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - bookstore_network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: bookstore_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass 31102003
+    volumes:
+      - redis-data:/data
+    networks:
+      - bookstore_network
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.1
+    container_name: bookstore_elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    networks:
+      - bookstore_network
+
+networks:
+  bookstore_network:
+    driver: bridge
+
+volumes:
+  sqlserver-data:
+  redis-data:
+  es-data:

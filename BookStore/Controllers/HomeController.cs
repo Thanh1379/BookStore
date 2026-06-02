@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BookStore.Controllers
 {
-    [Authorize]
     public class HomeController : Controller
     {
         private readonly IBookService _bookService;
@@ -23,7 +22,8 @@ namespace BookStore.Controllers
         {
             HomeViewModel viewModel = new HomeViewModel
             {
-                TrendingProducts = await _bookService.GetTrendingBooksAsync()
+                TrendingProducts = await _bookService.GetTrendingBooksAsync(),
+                CategoryBooks = await _bookService.GetBooksByTopCategoriesAsync(10, 10)
             };
             return View(viewModel);
         }

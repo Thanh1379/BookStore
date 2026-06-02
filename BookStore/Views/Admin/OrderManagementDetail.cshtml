@@ -1,0 +1,253 @@
+@using BookStore.Models.Enum
+@model BookStore.Models.ViewModels.OrderManagementDetailViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var badgeClass = Model.Status switch
+    {
+        OrderStatus.Pending => "bg-yellow-100 text-yellow-800",
+        OrderStatus.Processing => "bg-blue-100 text-blue-800",
+        OrderStatus.Shipped => "bg-indigo-100 text-indigo-800",
+        OrderStatus.Delivered => "bg-green-100 text-green-800",
+        OrderStatus.Cancelled => "bg-red-100 text-red-800",
+        _ => "bg-gray-100 text-gray-800"
+    };
+    var statusText = Model.Status switch
+    {
+        OrderStatus.Pending => "Chờ xác nhận",
+        OrderStatus.Processing => "Đang xử lý",
+        OrderStatus.Shipped => "Đang giao",
+        OrderStatus.Delivered => "Đã giao",
+        OrderStatus.Cancelled => "Đã hủy",
+        _ => "Không xác định"
+    };
+}
+
+<div class="mb-6">
+    <a asp-action="OrderManagement" class="text-indigo-600 hover:text-indigo-900 flex items-center text-sm font-medium">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Quay lại danh sách đơn hàng
+    </a>
+</div>
+
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 space-y-4 md:space-y-0">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">
+            Chi tiết đơn hàng
+            <span class="text-gray-500 font-mono text-xl ml-2">#@Model.Id.Substring(0, 8)</span>
+        </h1>
+        <p class="text-sm text-gray-500 mt-1">Ngày đặt: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <div>
+        <span class="px-4 py-2 inline-flex text-sm leading-5 font-bold rounded-full @badgeClass shadow-sm border border-white">
+            @statusText
+        </span>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="mb-6 p-4 rounded-md bg-green-50 border border-green-200">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium text-green-800">@TempData["SuccessMessage"]</p>
+            </div>
+        </div>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="mb-6 p-4 rounded-md bg-red-50 border border-red-200">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium text-red-800">@TempData["ErrorMessage"]</p>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
+    <!-- Cột trái: Thông tin người dùng & Giỏ hàng -->
+    <div class="lg:col-span-8 space-y-8">
+        
+        <!-- Khối Thông tin giao hàng -->
+        <div class="bg-white shadow-sm rounded-xl p-6 border border-gray-200">
+            <h2 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-100 pb-2">Thông tin khách hàng & Giao hàng</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Người đặt (Tài khoản)</h3>
+                    <p class="text-base text-gray-900 font-medium">@(Model.Username ?? "Khách vãng lai")</p>
+                    <p class="text-sm text-gray-500 mt-1 font-mono">ID: @(Model.UserId ?? "N/A")</p>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Phương thức thanh toán</h3>
+                    <p class="text-base text-gray-900 font-medium">COD (Thanh toán khi nhận hàng)</p>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wider">Địa chỉ giao hàng thực tế</h3>
+                @if(Model.ShippingInfo != null)
+                {
+                    <div class="space-y-2 text-sm text-gray-800">
+                        <p><span class="font-semibold w-24 inline-block">Họ Tên:</span> @Model.ShippingInfo.Name</p>
+                        <p><span class="font-semibold w-24 inline-block">Điện thoại:</span> @Model.ShippingInfo.Phone</p>
+                        <p><span class="font-semibold w-24 inline-block">Email:</span> @Model.ShippingInfo.Email</p>
+                        <div class="flex items-start mt-2 pt-2 border-t border-gray-200">
+                            <span class="font-semibold w-24 inline-block mt-1">Địa chỉ:</span>
+                            <p class="flex-1">
+                                @Model.ShippingInfo.Address.Street, <br />
+                                @Model.ShippingInfo.Address.Ward, @Model.ShippingInfo.Address.District, <br />
+                                @Model.ShippingInfo.Address.Province
+                                @(!string.IsNullOrEmpty(Model.ShippingInfo.Address.Zipcode) ? $"- Zip: {Model.ShippingInfo.Address.Zipcode}" : "")
+                            </p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-red-500 text-sm">Không tìm thấy thông tin giao hàng</p>
+                }
+            </div>
+        </div>
+
+        <!-- Khối Danh sách sản phẩm -->
+        <div class="bg-white shadow-sm rounded-xl p-6 border border-gray-200">
+            <h2 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-100 pb-2">Sản phẩm đã mua</h2>
+            
+            <div class="flow-root mt-4">
+                <ul role="list" class="-my-5 divide-y divide-gray-200">
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <li class="py-5 flex">
+                            <div class="flex-shrink-0">
+                                <img src="@(string.IsNullOrEmpty(item.Book?.CoverImage) ? "https://placehold.co/80x120?text=No+Image" : item.Book.CoverImage)" alt="@item.Book?.Title" class="w-16 h-24 rounded object-cover border border-gray-200" />
+                            </div>
+                            <div class="ml-4 flex-1 flex flex-col justify-center">
+                                <div>
+                                    <div class="flex justify-between text-base font-medium text-gray-900">
+                                        <h3><a href="#">@(item.Book?.Title ?? "Sách không tồn tại")</a></h3>
+                                        <p class="ml-4">@((item.UnitPrice * item.Quantity).ToString("N0")) đ</p>
+                                    </div>
+                                    <p class="mt-1 text-sm text-gray-500">Đơn giá: @item.UnitPrice.ToString("N0") đ</p>
+                                </div>
+                                <div class="flex-1 flex items-end justify-between text-sm">
+                                    <p class="text-gray-500">Số lượng: <span class="font-bold text-gray-900">@item.Quantity</span></p>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+            
+            <dl class="space-y-4 text-sm text-gray-600 border-t border-gray-200 pt-6 mt-6">
+                <div class="flex items-center justify-between">
+                    <dt>Tạm tính (@Model.OrderItems.Sum(x => x.Quantity) sản phẩm)</dt>
+                    <dd class="font-medium text-gray-900">@Model.TotalPrice.ToString("N0") đ</dd>
+                </div>
+                <div class="flex items-center justify-between">
+                    <dt>Phí giao hàng</dt>
+                    <dd class="font-medium text-gray-900">0 đ (Miễn phí)</dd>
+                </div>
+                <div class="flex items-center justify-between border-t border-gray-200 pt-4 text-base">
+                    <dt class="font-bold text-gray-900">Tổng cộng</dt>
+                    <dd class="font-black text-xl text-indigo-600">@Model.TotalPrice.ToString("N0") đ</dd>
+                </div>
+            </dl>
+        </div>
+
+    </div>
+
+    <!-- Cột phải: Control Panel chuyển trạng thái -->
+    <div class="lg:col-span-4 mt-8 lg:mt-0">
+        <div class="bg-gray-50 shadow-sm rounded-xl p-6 border border-gray-200 sticky top-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Cập nhật trạng thái</h2>
+            
+            <p class="text-sm text-gray-600 mb-6">
+                Sử dụng các nút bên dưới để chuyển đổi trạng thái của đơn hàng một cách nhanh chóng.
+            </p>
+
+            <div class="space-y-3">
+                <!-- Nút Xác nhận đơn -->
+                <form asp-action="OrderManagementUpdateStatus" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="newStatus" value="@OrderStatus.Processing" />
+                    <button type="submit" @(Model.Status != OrderStatus.Pending ? "disabled" : "") 
+                            class="w-full flex justify-center items-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white @(Model.Status == OrderStatus.Pending ? "bg-blue-600 hover:bg-blue-700 shadow-sm" : "bg-gray-300 cursor-not-allowed") transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Xác nhận đơn (Processing)
+                    </button>
+                </form>
+
+                <!-- Nút Giao hàng -->
+                <form asp-action="OrderManagementUpdateStatus" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="newStatus" value="@OrderStatus.Shipped" />
+                    <button type="submit" @(Model.Status != OrderStatus.Processing ? "disabled" : "") 
+                            class="w-full flex justify-center items-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white @(Model.Status == OrderStatus.Processing ? "bg-indigo-600 hover:bg-indigo-700 shadow-sm" : "bg-gray-300 cursor-not-allowed") transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                        Bắt đầu giao hàng (Shipped)
+                    </button>
+                </form>
+
+                <!-- Nút Đã giao -->
+                <form asp-action="OrderManagementUpdateStatus" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="newStatus" value="@OrderStatus.Delivered" />
+                    <button type="submit" @(Model.Status != OrderStatus.Shipped ? "disabled" : "") 
+                            class="w-full flex justify-center items-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white @(Model.Status == OrderStatus.Shipped ? "bg-green-600 hover:bg-green-700 shadow-sm" : "bg-gray-300 cursor-not-allowed") transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Đã giao thành công (Delivered)
+                    </button>
+                </form>
+
+                <div class="relative py-4">
+                    <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center">
+                        <span class="bg-gray-50 px-2 text-sm text-gray-500">Khu vực nguy hiểm</span>
+                    </div>
+                </div>
+
+                <!-- Nút Hủy đơn -->
+                <form asp-action="OrderManagementUpdateStatus" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="newStatus" value="@OrderStatus.Cancelled" />
+                    <button type="submit" @(Model.Status == OrderStatus.Cancelled || Model.Status == OrderStatus.Delivered ? "disabled" : "") 
+                            class="w-full flex justify-center items-center px-4 py-3 border border-red-200 text-sm font-medium rounded-md @(Model.Status != OrderStatus.Cancelled && Model.Status != OrderStatus.Delivered ? "text-red-700 bg-white hover:bg-red-50 hover:border-red-300 shadow-sm" : "text-gray-400 bg-gray-100 border-gray-200 cursor-not-allowed") transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        Hủy đơn hàng (Cancelled)
+                    </button>
+                </form>
+            </div>
+            
+            <div class="mt-6 bg-blue-50 border border-blue-100 rounded-lg p-4">
+                <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Quy trình chuẩn
+                </h4>
+                <ol class="text-xs text-blue-900 space-y-1 list-decimal list-inside ml-1">
+                    <li>Chờ xác nhận (Pending)</li>
+                    <li>Đang xử lý (Processing)</li>
+                    <li>Đang giao (Shipped)</li>
+                    <li>Đã giao (Delivered)</li>
+                </ol>
+                <p class="text-xs text-blue-800 mt-2 italic">Lưu ý: Hủy đơn chỉ thực hiện khi đơn chưa giao thành công.</p>
+            </div>
+        </div>
+    </div>
+</div>

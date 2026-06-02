@@ -1,0 +1,214 @@
+@model List<BookStore.Models.ViewModels.CartItemViewModel>
+
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Giỏ hàng</h1>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100">
+            <svg class="mx-auto h-24 w-24 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">Giỏ hàng của bạn đang trống</h3>
+            <p class="text-gray-500 mb-6">Hãy tìm thêm những cuốn sách thú vị nhé!</p>
+            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm">
+                Tiếp tục mua sắm
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="lg:grid lg:grid-cols-12 lg:gap-x-12 lg:items-start">
+            <div class="lg:col-span-8">
+                <div class="bg-white shadow-sm rounded-2xl overflow-hidden border border-gray-100">
+                    <ul role="list" class="divide-y divide-gray-200">
+                        @foreach (var item in Model)
+                        {
+                            <li class="flex py-6 px-4 sm:px-6 cart-item" data-id="@item.BookId">
+                                <div class="flex-shrink-0 relative">
+                                    <img src="@(string.IsNullOrEmpty(item.CoverImage) ? "https://placehold.co/100x150?text=No+Image" : item.CoverImage)"
+                                         alt="@item.Title"
+                                         class="w-24 h-36 rounded-lg object-cover object-center shadow-sm" />
+                                </div>
+
+                                <div class="ml-6 flex-1 flex flex-col justify-between">
+                                    <div class="flex justify-between">
+                                        <div class="pr-6">
+                                            <h3 class="text-base font-medium text-gray-900 line-clamp-2">
+                                                <a asp-controller="Books" asp-action="Detail" asp-route-id="@item.BookId" class="hover:text-indigo-600 transition">
+                                                    @item.Title
+                                                </a>
+                                            </h3>
+                                            <p class="mt-1 text-sm text-gray-500">Mã: @item.BookId.Substring(0, 8)...</p>
+                                        </div>
+                                        <p class="text-base font-bold text-indigo-600 whitespace-nowrap">@item.Price.ToString("N0") đ</p>
+                                    </div>
+                                    <div class="mt-4 flex items-center justify-between">
+                                        <!-- Numeric Stepper -->
+                                        <div class="flex items-center border border-gray-300 rounded-lg bg-white overflow-hidden">
+                                            <button type="button" class="btn-decrease px-3 py-1.5 text-gray-600 hover:bg-gray-100 transition focus:outline-none">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                                            </button>
+                                            <input type="number" min="1" value="@item.Quantity" readonly
+                                                   class="item-quantity w-12 text-center border-0 p-0 text-sm font-medium text-gray-900 focus:ring-0 bg-transparent" />
+                                            <button type="button" class="btn-increase px-3 py-1.5 text-gray-600 hover:bg-gray-100 transition focus:outline-none">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                            </button>
+                                        </div>
+
+                                        <button type="button" class="btn-remove text-sm font-medium text-red-500 hover:text-red-700 transition flex items-center gap-1">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                            Xóa
+                                        </button>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 mt-8 lg:mt-0">
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 sticky top-24">
+                    <h2 class="text-lg font-medium text-gray-900 mb-6">Tóm tắt đơn hàng</h2>
+                    <dl class="space-y-4 text-sm text-gray-600">
+                        <div class="flex items-center justify-between">
+                            <dt>Tổng cộng (@Model.Sum(x => x.Quantity) sản phẩm)</dt>
+                            <dd class="font-medium text-gray-900 cart-subtotal">@Model.Sum(x => x.TotalPrice).ToString("N0") đ</dd>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-gray-200 pt-4">
+                            <dt class="text-base font-bold text-gray-900">Thành tiền</dt>
+                            <dd class="text-xl font-black text-indigo-600 cart-total">@Model.Sum(x => x.TotalPrice).ToString("N0") đ</dd>
+                        </div>
+                    </dl>
+                    <p class="text-xs text-gray-500 mt-2 text-right">(Đã bao gồm VAT nếu có)</p>
+
+                    <div class="mt-8">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-controller="Checkout" asp-action="Index" class="block w-full text-center bg-indigo-600 border border-transparent rounded-full shadow-sm py-4 px-4 text-base font-bold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                                Tiến hành thanh toán
+                            </a>
+                        }
+                        else
+                        {
+                            <button type="button" id="btn-checkout-guest" class="block w-full text-center bg-indigo-600 border border-transparent rounded-full shadow-sm py-4 px-4 text-base font-bold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                                Tiến hành thanh toán
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Popup Modal yêu cầu đăng nhập -->
+<div id="login-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <!-- Nền mờ -->
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity backdrop-blur-sm modal-overlay" aria-hidden="true"></div>
+
+        <!-- Trick để canh giữa màn hình -->
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+        <!-- Khung Modal -->
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4 text-center">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-indigo-100 mb-4">
+                    <svg class="h-8 w-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <h3 class="text-xl leading-6 font-bold text-gray-900 mb-2" id="modal-title">
+                    Đăng nhập để tiếp tục
+                </h3>
+                <p class="text-sm text-gray-500 px-4">
+                    Để tiến hành thanh toán và theo dõi đơn hàng dễ dàng hơn, vui lòng đăng nhập hoặc tạo một tài khoản mới tại BookStore.
+                </p>
+            </div>
+            <div class="bg-gray-50 px-4 py-4 sm:px-6 flex flex-col gap-3">
+                <a href="/Account/Login?returnUrl=/Cart" class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-sm px-4 py-3 bg-indigo-600 text-base font-bold text-white hover:bg-indigo-700 focus:outline-none transition">
+                    Đăng nhập ngay
+                </a>
+                <a href="/Account/Register?returnUrl=/Cart" class="w-full inline-flex justify-center rounded-xl border border-gray-300 shadow-sm px-4 py-3 bg-white text-base font-bold text-gray-700 hover:bg-gray-50 focus:outline-none transition">
+                    Tạo tài khoản mới
+                </a>
+                <button type="button" class="mt-2 w-full inline-flex justify-center text-sm font-medium text-gray-500 hover:text-gray-700 btn-close-modal">
+                    Để sau, quay lại giỏ hàng
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            function updateCartCount() {
+                $.get('/Cart/GetCount', function(res) {
+                    if (res && res.count !== undefined) {
+                        $('.cart-badge').text(res.count);
+                    }
+                });
+            }
+
+            $('.btn-increase').click(function() {
+                const li = $(this).closest('.cart-item');
+                const id = li.data('id');
+                const input = li.find('.item-quantity');
+                let qty = parseInt(input.val()) + 1;
+                
+                $.post('/Cart/Update', { bookId: id, quantity: qty }, function(res) {
+                    if (res.success) {
+                        input.val(qty);
+                        updateCartCount();
+                        location.reload(); // Đơn giản nhất là reload lại trang để tính lại tổng
+                    }
+                });
+            });
+
+            $('.btn-decrease').click(function() {
+                const li = $(this).closest('.cart-item');
+                const id = li.data('id');
+                const input = li.find('.item-quantity');
+                let qty = parseInt(input.val()) - 1;
+                
+                if (qty > 0) {
+                    $.post('/Cart/Update', { bookId: id, quantity: qty }, function(res) {
+                        if (res.success) {
+                            input.val(qty);
+                            updateCartCount();
+                            location.reload();
+                        }
+                    });
+                }
+            });
+
+            $('.btn-remove').click(function() {
+                if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                    const li = $(this).closest('.cart-item');
+                    const id = li.data('id');
+                    
+                    $.post('/Cart/Remove', { bookId: id }, function(res) {
+                        if (res.success) {
+                            updateCartCount();
+                            location.reload();
+                        }
+                    });
+                }
+            });
+
+            // Xử lý Popup Checkout Guest
+            $('#btn-checkout-guest').click(function() {
+                $('#login-modal').removeClass('hidden');
+            });
+
+            $('.btn-close-modal, .modal-overlay').click(function() {
+                $('#login-modal').addClass('hidden');
+            });
+        });
+    </script>
+}

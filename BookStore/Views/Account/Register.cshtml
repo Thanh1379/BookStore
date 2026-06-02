@@ -1,4 +1,4 @@
-﻿@model BookStore.Models.ViewModels.RegisterViewModel
+@model BookStore.Models.ViewModels.RegisterViewModel
 
 @{
     ViewData["Title"] = "Đăng ký tài khoản";
@@ -6,12 +6,21 @@
 }
 
 <div class="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
-    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+    <div class="sm:mx-auto sm:w-full sm:max-w-sm relative">
+        <a href="@(ViewData["ReturnUrl"] ?? "/")" class="absolute -left-12 top-0 p-2 text-gray-500 hover:text-indigo-600 transition bg-white rounded-full shadow-sm hover:shadow-md hidden sm:block" title="Trở về">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        </a>
         <h2 class="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">Tạo tài khoản mới</h2>
+        <div class="text-center mt-4 sm:hidden">
+            <a href="@(ViewData["ReturnUrl"] ?? "/")" class="text-sm font-medium text-indigo-600 hover:text-indigo-500 flex items-center justify-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Quay lại
+            </a>
+        </div>
     </div>
 
     <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-md">
-        <form asp-action="Register" method="POST" class="space-y-5">
+        <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="POST" class="space-y-5">
             <div asp-validation-summary="ModelOnly" class="text-sm text-red-600 font-semibold"></div>
 
             <div>

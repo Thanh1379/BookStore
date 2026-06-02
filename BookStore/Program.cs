@@ -8,13 +8,17 @@ using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using System.Security.Claims;
 using System.Text;
+using Elastic.Clients.Elasticsearch;
+using BookStore.Service.DTO;
+using Microsoft.AspNetCore.Authorization;
+using BookStore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString)
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString, sqlOptions => sqlOptions.EnableRetryOnFailure())
                                                                       .UseLazyLoadingProxies());
 
 //Add Redis cache service
@@ -32,6 +36,13 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     var configurationOptions = ConfigurationOptions.Parse(redisConnectionString, true);
     return ConnectionMultiplexer.Connect(configurationOptions);
 });
+
+// Configure Elasticsearch
+var elasticUri = builder.Configuration["Elasticsearch:Uri"] ?? "http://localhost:9200";
+var elasticSettings = new ElasticsearchClientSettings(new Uri(elasticUri))
+    .DefaultMappingFor<BookSearchDTO>(m => m.IndexName("books"));
+var elasticClient = new ElasticsearchClient(elasticSettings);
+builder.Services.AddSingleton(elasticClient);
 
 // Configure JWT authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -76,11 +87,19 @@ builder.Services.AddAuthentication(option => {
             context.HandleResponse();
             context.Response.Redirect("/Account/Login");
             return Task.CompletedTask;
+        },
+        OnForbidden = context =>
+        {
+            context.Response.Redirect("/Account/AccessDenied");
+            return Task.CompletedTask;
         }
     };
 }); ;
 
 //Register services for dependency injection
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
+
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddTransient<IEmailService, EmailService>();
@@ -90,7 +109,15 @@ builder.Services.AddScoped<IResetPasswordTokenService, ResetPasswordTokenService
 builder.Services.AddScoped<ISecurityTrackingService, SecurityTrackingService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IBookCategoryService, BookCategoryService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped(typeof(IElasticSearchService<>), typeof(ElasticSearchService<>));
+builder.Services.AddScoped<IElasticSearchIndexInitializer, BookIndexInitializer>();
 
 builder.Services.AddHttpClient();
 var app = builder.Build();
@@ -121,12 +148,21 @@ using (var scope = app.Services.CreateScope())
     var serviceProvider = scope.ServiceProvider;
     try 
     {
+        var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
+        await context.Database.MigrateAsync();
+        
         await DataSeeder.SeedAdminUserAsync(serviceProvider);
+        
+        var initializers = serviceProvider.GetServices<IElasticSearchIndexInitializer>();
+        foreach (var initializer in initializers)
+        {
+            await initializer.InitializeAsync();
+        }
     }
     catch (Exception ex)
     {
         var logger = serviceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred when seeding admin account");
+        logger.LogError(ex, "An error occurred when seeding admin account or initializing Elasticsearch.");
     }
     
 }

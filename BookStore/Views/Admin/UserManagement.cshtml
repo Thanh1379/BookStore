@@ -1,4 +1,4 @@
-﻿@using BookStore.Models.Enum
+
 @model BookStore.Models.ViewModels.UserManagementViewModel
 @{
     ViewData["Title"] = "Quản lý Người dùng";
@@ -16,10 +16,10 @@
         </form>
     </div>
 
-    <button class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+    <a href="/Admin/UserManagementAdd" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
         Thêm người dùng
-    </button>
+    </a>
 </div>
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -70,7 +70,7 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4">
-                                @if (user.Role == UserRole.Admin)
+                                @if (user.UserRoles.Any(ur => ur.Role.Name == "Admin"))
                                 {
                                     <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">Quản trị viên</span>
                                 }
@@ -93,11 +93,11 @@
                                 }
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <button class="text-indigo-600 hover:text-indigo-900 font-medium mr-3">Sửa</button>
+                                <a href="/Admin/UserManagementUpdate/@user.Id" class="text-indigo-600 hover:text-indigo-900 font-medium mr-3">Sửa</a>
 
                                 @if (user.IsActive)
                                 {
-                                    <button class="text-red-600 hover:text-red-900 font-medium @(user.Role == UserRole.Admin ? "disabled:opacity-50" : "")" @(user.Role == UserRole.Admin ? "disabled" : "")>Khóa</button>
+                                    <button class="text-red-600 hover:text-red-900 font-medium @(user.UserRoles.Any(ur => ur.Role.Name == "Admin") ? "disabled:opacity-50" : "")" @(user.UserRoles.Any(ur => ur.Role.Name == "Admin") ? "disabled" : "")>Khóa</button>
                                 }
                                 else
                                 {

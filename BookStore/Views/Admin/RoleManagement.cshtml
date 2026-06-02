@@ -1,0 +1,94 @@
+@model BookStore.Models.ViewModels.RoleManagementViewModel
+@{
+    ViewData["Title"] = "Quản lý Phân quyền";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+    <div class="w-full sm:w-96">
+        <h1 class="text-xl font-semibold text-gray-800">Danh sách Phân quyền</h1>
+    </div>
+
+    <a href="/Admin/RoleManagementAdd" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        Thêm Quyền mới
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3">Mã Quyền (Name)</th>
+                    <th scope="col" class="px-6 py-3">Tên Hiển Thị (DisplayName)</th>
+                    <th scope="col" class="px-6 py-3">Mô tả</th>
+                    <th scope="col" class="px-6 py-3 text-right">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model?.Roles == null || !Model.Roles.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-gray-500 font-medium">
+                            <div class="flex flex-col items-center justify-center">
+                                <svg class="w-12 h-12 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                                Hiện tại chưa có bản ghi nào.
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var role in Model.Roles)
+                    {
+                        <tr class="bg-white border-b hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+                                @role.Name
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-indigo-600">
+                                @role.DisplayName
+                            </td>
+                            <td class="px-6 py-4 text-gray-500">
+                                @role.Description
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <a href="/Admin/RoleManagementUpdate/@role.Id" class="text-indigo-600 hover:text-indigo-900 font-medium mr-3">Sửa</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-gray-700 w-full sm:w-auto text-center sm:text-left">
+            Tổng cộng: <span class="font-medium text-gray-900">@Model?.TotalCount</span> quyền
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                @if (Model?.PageIndex > 1)
+                {
+                    <a href="/Admin/RoleManagement?pageIndex=@(Model.PageIndex - 1)" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang trước">
+                        <span class="sr-only">Lùi</span>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </a>
+                }
+
+                <span class="z-10 bg-indigo-50 border-indigo-500 text-indigo-700 relative inline-flex items-center px-4 py-2 border text-sm font-semibold">
+                    Trang @Model?.PageIndex / @(Model?.TotalPages == 0 ? 1 : Model?.TotalPages)
+                </span>
+
+                @if (Model?.PageIndex < Model?.TotalPages)
+                {
+                    <a href="/Admin/RoleManagement?pageIndex=@(Model.PageIndex + 1)" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition" title="Trang tiếp">
+                        <span class="sr-only">Tiến</span>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                }
+            </nav>
+        </div>
+    </div>
+</div>

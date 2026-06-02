@@ -1,0 +1,164 @@
+@model BookStore.Models.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Thanh toán đơn hàng</h1>
+
+    <div class="lg:grid lg:grid-cols-12 lg:gap-x-12 lg:items-start">
+        <!-- Form nhập liệu -->
+        <div class="lg:col-span-7">
+            <div class="bg-white shadow-sm rounded-2xl p-8 border border-gray-100">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Thông tin giao hàng</h2>
+
+                <form asp-action="ProcessCheckout" method="post" id="checkoutForm">
+                    <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm mb-4"></div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <label asp-for="Name" class="block text-sm font-medium text-gray-700">Họ và tên người nhận *</label>
+                            <input asp-for="Name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-3 border" placeholder="Ví dụ: Nguyễn Văn A" />
+                            <span asp-validation-for="Name" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="Email" class="block text-sm font-medium text-gray-700">Email *</label>
+                                <input asp-for="Email" type="email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-3 border" placeholder="Ví dụ: email@domain.com" />
+                                <span asp-validation-for="Email" class="text-red-500 text-xs mt-1 block"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Phone" class="block text-sm font-medium text-gray-700">Số điện thoại *</label>
+                                <input asp-for="Phone" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-3 border" placeholder="Ví dụ: 0912345678" />
+                                <span asp-validation-for="Phone" class="text-red-500 text-xs mt-1 block"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Street" class="block text-sm font-medium text-gray-700">Số nhà, Tên đường *</label>
+                            <input asp-for="Street" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-3 border" placeholder="Ví dụ: 123 Lê Lợi" />
+                            <span asp-validation-for="Street" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                            <div>
+                                <label asp-for="Province" class="block text-sm font-medium text-gray-700">Tỉnh/Thành phố *</label>
+                                <input asp-for="Province" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border" />
+                                <span asp-validation-for="Province" class="text-red-500 text-xs mt-1 block"></span>
+                            </div>
+                            <div>
+                                <label asp-for="District" class="block text-sm font-medium text-gray-700">Quận/Huyện *</label>
+                                <input asp-for="District" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border" />
+                                <span asp-validation-for="District" class="text-red-500 text-xs mt-1 block"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Ward" class="block text-sm font-medium text-gray-700">Phường/Xã *</label>
+                                <input asp-for="Ward" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border" />
+                                <span asp-validation-for="Ward" class="text-red-500 text-xs mt-1 block"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Zipcode" class="block text-sm font-medium text-gray-700">Mã bưu chính (Zipcode) - Không bắt buộc</label>
+                            <input asp-for="Zipcode" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border" />
+                            <span asp-validation-for="Zipcode" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 border-t border-gray-200 pt-8">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Phương thức thanh toán</h2>
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <input id="payment_cod" asp-for="PaymentMethod" value="COD" type="radio" checked class="h-4 w-4 text-indigo-600 border-gray-300 focus:ring-indigo-500" />
+                                <label for="payment_cod" class="ml-3 block text-sm font-medium text-gray-700">
+                                    Thanh toán khi nhận hàng (COD)
+                                </label>
+                            </div>
+                            <div class="flex items-center opacity-50">
+                                <input id="payment_card" asp-for="PaymentMethod" value="CARD" type="radio" disabled class="h-4 w-4 text-indigo-600 border-gray-300 focus:ring-indigo-500" />
+                                <label for="payment_card" class="ml-3 block text-sm font-medium text-gray-700">
+                                    Thẻ tín dụng / Thẻ ghi nợ (Đang bảo trì)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tóm tắt đơn hàng -->
+        <div class="lg:col-span-5 mt-8 lg:mt-0">
+            <div class="bg-gray-50 rounded-2xl p-8 border border-gray-200 sticky top-24">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Tóm tắt đơn hàng</h2>
+                
+                <div class="flow-root mb-6 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
+                    <ul role="list" class="-my-4 divide-y divide-gray-200">
+                        @foreach (var item in Model.CartItems)
+                        {
+                            <li class="flex py-4">
+                                <div class="flex-shrink-0 relative">
+                                    <img src="@(string.IsNullOrEmpty(item.CoverImage) ? "https://placehold.co/100x150?text=No+Image" : item.CoverImage)" alt="@item.Title" class="w-16 h-24 rounded object-cover shadow-sm" />
+                                    <span class="absolute -top-2 -right-2 bg-indigo-600 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">
+                                        @item.Quantity
+                                    </span>
+                                </div>
+                                <div class="ml-4 flex-1 flex flex-col justify-center">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900 line-clamp-2">@item.Title</h4>
+                                        <p class="mt-1 text-sm text-gray-500">@item.Price.ToString("N0") đ</p>
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex items-center">
+                                    <p class="text-sm font-bold text-gray-900">@((item.Price * item.Quantity).ToString("N0")) đ</p>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <dl class="space-y-4 text-sm text-gray-600 border-t border-gray-200 pt-6">
+                    <div class="flex items-center justify-between">
+                        <dt>Tạm tính</dt>
+                        <dd class="font-medium text-gray-900">@Model.TotalPrice.ToString("N0") đ</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt>Phí vận chuyển</dt>
+                        <dd class="font-medium text-gray-900">Miễn phí</dd>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-gray-200 pt-4">
+                        <dt class="text-base font-bold text-gray-900">Tổng cộng</dt>
+                        <dd class="text-2xl font-black text-indigo-600">@Model.TotalPrice.ToString("N0") đ</dd>
+                    </div>
+                </dl>
+
+                <div class="mt-8">
+                    <button type="submit" form="checkoutForm" class="w-full bg-indigo-600 border border-transparent rounded-full shadow-sm py-4 px-4 text-base font-bold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        Xác nhận đặt hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+}

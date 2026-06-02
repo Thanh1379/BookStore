@@ -1,0 +1,44 @@
+@model BookStore.Service.DTO.BookDTO
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group flex flex-col h-full">
+    <a asp-controller="Books" asp-action="Detail" asp-route-id="@Model.Id" class="block relative aspect-[2/3] bg-gray-100 overflow-hidden">
+        @if (!string.IsNullOrEmpty(Model.CoverImage))
+        {
+            <img src="@Model.CoverImage" alt="@Model.Title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        }
+        else
+        {
+            <div class="w-full h-full flex items-center justify-center">
+                <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+        }
+        @if (Model.OldPrice > Model.NewPrice)
+        {
+            <span class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded shadow-sm">
+                -@(((Model.OldPrice - Model.NewPrice) / Model.OldPrice * 100).ToString("0"))%
+            </span>
+        }
+    </a>
+
+    <div class="p-4 flex flex-col flex-grow">
+        <span class="text-xs text-gray-500 mb-1 line-clamp-1" title="@Model.Category">@(string.IsNullOrEmpty(Model.Category) ? "Chưa phân loại" : Model.Category)</span>
+        <a asp-controller="Books" asp-action="Detail" asp-route-id="@Model.Id" class="block group-hover:text-indigo-600 transition-colors">
+            <h3 class="text-sm font-semibold text-gray-900 line-clamp-2 mb-2" title="@Model.Title">
+                @Model.Title
+            </h3>
+        </a>
+
+        <div class="mt-auto flex items-end justify-between">
+            <div>
+                <span class="block text-base font-bold text-indigo-600">@Model.NewPrice.ToString("N0")đ</span>
+                @if (Model.OldPrice > Model.NewPrice)
+                {
+                    <span class="block text-xs text-gray-400 line-through">@Model.OldPrice.ToString("N0")đ</span>
+                }
+            </div>
+            <button onclick="addToCart('@Model.Id', 1)" class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-colors shrink-0" title="Thêm vào giỏ">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            </button>
+        </div>
+    </div>
+</div>

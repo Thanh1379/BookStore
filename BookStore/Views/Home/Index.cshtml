@@ -1,137 +1,155 @@
-﻿@model BookStore.Models.ViewModels.HomeViewModel
+@model BookStore.Models.ViewModels.HomeViewModel
 @{
     ViewData["Title"] = "Trang chủ";
-    // Layout = "_Layout"; (Mặc định ASP.NET sẽ tự nhận layout này nếu đã khai báo trong _ViewStart)
 }
 
-@if (Model?.TrendingProducts != null && Model.TrendingProducts.Any())
-{
-    // Lấy cuốn sách top 1 để hiển thị to nhất
-    var topTrendingBook = Model.TrendingProducts.First();
-    // Lấy danh sách các cuốn sách nổi bật còn lại
-    var otherTrendingBooks = Model.TrendingProducts.Skip(1).ToList();
+<!-- Swiper CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
-    <div class="mb-12 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden relative isolate">
-        <div class="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80" aria-hidden="true">
-            <div class="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]" style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)"></div>
-        </div>
+<style>
+    /* Ẩn thanh cuộn nhưng vẫn cho phép scroll ngang */
+    .hide-scroll-bar::-webkit-scrollbar {
+        display: none;
+    }
+    .hide-scroll-bar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
 
-        <div class="flex flex-col md:flex-row">
-            <div class="w-full md:w-1/3 lg:w-2/5 bg-gray-50 flex items-center justify-center p-8">
-                @if (!string.IsNullOrEmpty(topTrendingBook.CoverImage))
-                {
-                    <img src="@topTrendingBook.CoverImage" alt="@topTrendingBook.Title" class="w-full max-w-xs object-cover rounded-lg shadow-lg hover:scale-105 transition-transform duration-500" />
-                }
-                else
-                {
-                    <div class="w-full max-w-xs aspect-[2/3] bg-gray-200 rounded-lg shadow-lg flex items-center justify-center">
-                        <span class="text-gray-400">Chưa có ảnh bìa</span>
-                    </div>
-                }
-            </div>
-
-            <div class="w-full md:w-2/3 lg:w-3/5 p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 uppercase tracking-wide">
-                        🔥 Top 1 Trending
-                    </span>
-                    <span class="text-sm font-medium text-gray-500">@topTrendingBook.Category</span>
-                </div>
-
-                <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight mb-4 leading-tight">
-                    @topTrendingBook.Title
-                </h1>
-
-                <p class="text-base md:text-lg text-gray-600 mb-8 line-clamp-3 leading-relaxed">
-                    @topTrendingBook.Description
-                </p>
-
-                <div class="flex items-end gap-4 mb-8">
-                    <span class="text-3xl md:text-4xl font-bold text-indigo-600">@topTrendingBook.NewPrice.ToString("N0") đ</span>
-                    @if (topTrendingBook.OldPrice > topTrendingBook.NewPrice)
-                    {
-                        <span class="text-lg md:text-xl text-gray-400 line-through mb-1">@topTrendingBook.OldPrice.ToString("N0") đ</span>
-                    }
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-4">
-                    <a asp-controller="Books" asp-action="Detail" asp-route-id="@topTrendingBook.Id" class="inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition">
-                        Xem chi tiết
-                    </a>
-                    <button class="inline-flex justify-center items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition">
-                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        Thêm vào giỏ
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @if (otherTrendingBooks.Any())
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- 1. Trending Carousel (Swiper) -->
+    @if (Model?.TrendingProducts != null && Model.TrendingProducts.Any())
     {
-        <div class="mb-12">
-            <div class="flex items-center justify-between mb-8 border-b border-gray-200 pb-4">
-                <h2 class="text-2xl font-bold text-gray-900">Sách Đang Hot</h2>
-                <a asp-controller="Books" asp-action="Index" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 transition">
-                    Xem tất cả &rarr;
-                </a>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-                @foreach (var book in otherTrendingBooks)
-                {
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
-                        <a asp-controller="Books" asp-action="Detail" asp-route-id="@book.Id" class="block relative aspect-[2/3] bg-gray-100 overflow-hidden">
-                            @if (!string.IsNullOrEmpty(book.CoverImage))
-                            {
-                                <img src="@book.CoverImage" alt="@book.Title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                            }
-                            else
-                            {
-                                <div class="w-full h-full flex items-center justify-center">
-                                    <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+        <div class="mb-16">
+            <div class="swiper trendingSwiper rounded-2xl shadow-sm border border-gray-100 overflow-hidden bg-white">
+                <div class="swiper-wrapper">
+                    @foreach (var book in Model.TrendingProducts)
+                    {
+                        <div class="swiper-slide">
+                            <div class="relative isolate flex flex-col md:flex-row h-full">
+                                <!-- Background Blur Effect -->
+                                <div class="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80" aria-hidden="true">
+                                    <div class="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]"></div>
                                 </div>
-                            }
-                            @if (book.OldPrice > book.NewPrice)
-                            {
-                                <span class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded shadow-sm">
-                                    -@(((book.OldPrice - book.NewPrice) / book.OldPrice * 100).ToString("0"))%
-                                </span>
-                            }
-                        </a>
 
-                        <div class="p-4 flex flex-col flex-grow">
-                            <span class="text-xs text-gray-500 mb-1">@book.Category</span>
-                            <a asp-controller="Books" asp-action="Detail" asp-route-id="@book.Id" class="block group-hover:text-indigo-600 transition-colors">
-                                <h3 class="text-sm font-semibold text-gray-900 line-clamp-2 mb-2" title="@book.Title">
-                                    @book.Title
-                                </h3>
-                            </a>
-
-                            <div class="mt-auto flex items-end justify-between">
-                                <div>
-                                    <span class="block text-base font-bold text-indigo-600">@book.NewPrice.ToString("N0")đ</span>
-                                    @if (book.OldPrice > book.NewPrice)
+                                <!-- Image Section -->
+                                <div class="w-full md:w-1/3 lg:w-2/5 bg-gray-50 flex items-center justify-center p-8 border-b md:border-b-0 md:border-r border-gray-100">
+                                    @if (!string.IsNullOrEmpty(book.CoverImage))
                                     {
-                                        <span class="block text-xs text-gray-400 line-through">@book.OldPrice.ToString("N0")đ</span>
+                                        <img src="@book.CoverImage" alt="@book.Title" class="w-full max-w-[200px] md:max-w-xs object-cover rounded-lg shadow-lg hover:scale-105 transition-transform duration-500" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-full max-w-[200px] md:max-w-xs aspect-[2/3] bg-gray-200 rounded-lg shadow-lg flex items-center justify-center">
+                                            <span class="text-gray-400">Chưa có ảnh bìa</span>
+                                        </div>
                                     }
                                 </div>
-                                <button class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-colors" title="Thêm vào giỏ">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                                </button>
+
+                                <!-- Content Section -->
+                                <div class="w-full md:w-2/3 lg:w-3/5 p-8 md:p-12 lg:p-16 flex flex-col justify-center bg-white">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 uppercase tracking-wide">
+                                            🔥 Đang Trending
+                                        </span>
+                                        <span class="text-sm font-medium text-gray-500 line-clamp-1">@book.Category</span>
+                                    </div>
+
+                                    <h1 class="text-2xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight mb-4 leading-tight line-clamp-2">
+                                        @book.Title
+                                    </h1>
+
+                                    <p class="text-sm md:text-base text-gray-600 mb-8 line-clamp-3 leading-relaxed">
+                                        @(string.IsNullOrEmpty(book.Description) ? "Đang cập nhật giới thiệu sách..." : book.Description)
+                                    </p>
+
+                                    <div class="flex items-end gap-4 mb-8">
+                                        <span class="text-3xl md:text-4xl font-bold text-indigo-600">@book.NewPrice.ToString("N0") đ</span>
+                                        @if (book.OldPrice > book.NewPrice)
+                                        {
+                                            <span class="text-lg md:text-xl text-gray-400 line-through mb-1">@book.OldPrice.ToString("N0") đ</span>
+                                        }
+                                    </div>
+
+                                    <div class="flex flex-col sm:flex-row gap-4">
+                                        <a asp-controller="Books" asp-action="Detail" asp-route-id="@book.Id" class="inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition">
+                                            Xem chi tiết
+                                        </a>
+                                        <button onclick="addToCart('@book.Id', 1)" class="inline-flex justify-center items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition shadow-sm">
+                                            <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                            Thêm vào giỏ
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
+                    }
+                </div>
+                <!-- Pagination -->
+                <div class="swiper-pagination !bottom-4"></div>
             </div>
         </div>
     }
-}
-else
-{
-    <div class="py-20 text-center">
-        <svg class="mx-auto h-12 w-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-        <h3 class="text-lg font-medium text-gray-900">Chưa có sản phẩm nổi bật</h3>
-        <p class="mt-1 text-sm text-gray-500">Các ấn phẩm hấp dẫn sẽ sớm được cập nhật tại đây.</p>
+
+    <!-- 2. Category Rows -->
+    @if (Model?.CategoryBooks != null && Model.CategoryBooks.Any())
+    {
+        foreach (var category in Model.CategoryBooks)
+        {
+            <div class="mb-12 relative">
+                <div class="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
+                    <h2 class="text-2xl font-bold text-gray-900 tracking-tight">@category.Key</h2>
+                    <a asp-controller="Books" asp-action="Search" asp-route-query="@category.Key" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1">
+                        Xem thêm <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+
+                <!-- Horizontal Scrollable Row -->
+                <div class="flex overflow-x-auto gap-6 pb-6 pt-2 hide-scroll-bar snap-x snap-mandatory">
+                    @foreach (var book in category.Value)
+                    {
+                        <div class="snap-start shrink-0 w-40 sm:w-48 md:w-56 lg:w-64">
+                            <partial name="_BookCard" model="book" />
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+
+    <div class="mt-16 text-center">
+        <a asp-controller="Books" asp-action="Index" class="inline-flex justify-center items-center px-10 py-4 border border-transparent text-lg font-bold rounded-full shadow-lg text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-300">
+            Khám phá tất cả sách
+            <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+        </a>
     </div>
+
+</div>
+
+@section Scripts {
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Initialize Swiper
+            const swiper = new Swiper('.trendingSwiper', {
+                loop: true,
+                autoplay: {
+                    delay: 4000,
+                    disableOnInteraction: false,
+                },
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                effect: 'fade', // Thay đổi hiệu ứng chuyển cảnh thành fade (phù hợp với banner)
+                fadeEffect: {
+                    crossFade: true
+                },
+                autoHeight: true
+            });
+        });
+    </script>
 }

@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+    <div class="mb-8 flex justify-center">
+        <div class="h-24 w-24 bg-green-100 rounded-full flex items-center justify-center">
+            <svg class="h-12 w-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+    </div>
+    
+    <h1 class="text-3xl font-black text-gray-900 mb-4">Đặt hàng thành công!</h1>
+    <p class="text-lg text-gray-600 mb-8">
+        Cảm ơn bạn đã mua sắm tại BookStore. Đơn hàng của bạn đã được ghi nhận và đang chờ xử lý.
+    </p>
+
+    <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 mb-10 max-w-md mx-auto">
+        <p class="text-sm text-gray-500 mb-1">Mã đơn hàng của bạn là</p>
+        <p class="text-xl font-bold text-indigo-600 font-mono">@ViewBag.OrderId</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a asp-controller="Home" asp-action="Index" class="inline-flex justify-center items-center px-8 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 transition">
+            Tiếp tục mua sắm
+        </a>
+        <a asp-controller="Orders" asp-action="Detail" asp-route-id="@ViewBag.OrderId" class="inline-flex justify-center items-center px-8 py-3 border border-gray-300 text-base font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50 transition">
+            Theo dõi đơn hàng
+        </a>
+    </div>
+</div>
