@@ -64,6 +64,34 @@ docker-compose up -d --build
 
 ---
 
+## ⚙️ Cấu Hình Biến Môi Trường (Environment Variables)
+
+Hệ thống lưu trữ các cấu hình nhạy cảm (Chuỗi kết nối DB, Cấu hình Gửi Mail, Key JWT...) bên trong file `appsettings.Local.json` nằm tại thư mục `BookStore/appsettings.Local.json`. Bạn cần kiểm tra và chỉnh sửa file này trước khi chạy nếu cấu hình máy bạn có sự thay đổi.
+
+**1. Cấu hình Database (SQL Server)**
+Mặc định hệ thống kết nối với SQL Server bên trong Docker thông qua host `sqlserver`:
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Data Source=sqlserver;Initial Catalog=BookStore;User ID=sa;Password=TanKiet@3110;Encrypt=False;TrustServerCertificate=True"
+}
+```
+*(Nếu bạn muốn chạy SQL Server ở máy local thay vì Docker, hãy đổi `Data Source=sqlserver` thành `Data Source=host.docker.internal`).*
+
+**2. Cấu hình Gửi Email (SMTP)**
+Hệ thống cần tài khoản Gmail (có mật khẩu ứng dụng - App Password) để gửi mã OTP:
+```json
+"EmailSettings:Mail": "email_cua_ban@gmail.com",
+"EmailSettings:Password": "mat_khau_ung_dung_cua_ban",
+"EmailSettings:Host": "smtp.gmail.com"
+```
+
+**3. Cấu hình JWT, Redis và Elasticsearch**
+- **JWT Key:** Bạn nên đổi chuỗi ngẫu nhiên dài hơn 32 ký tự để tăng cường bảo mật.
+- **Redis:** Mặc định chạy ở cổng 6379, host `redis`.
+- **Elasticsearch:** Mặc định chạy ở cổng 9200, host `elasticsearch`.
+
+---
+
 ## 🔑 Thông Tin Đăng Nhập Quản Trị (Admin Default)
 
 Trong lần chạy đầu tiên, hệ thống sẽ tự động khởi tạo (Seed) một tài khoản Admin cao nhất để bạn quản lý.
